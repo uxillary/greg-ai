@@ -1,30 +1,53 @@
-import json
-from TTS.bin.train_tts import main as train_tts_main
-import os
-import sys
-import glob
-import torch
+"""Utility script to launch Coqui TTS training.
+
+This module wraps :func:`TTS.bin.train_tts.main` but exposes the
+configuration path as a command line argument.  The previous version
+hard‑coded a non‑existent ``aj_config.json`` which resulted in a file
+not found error and prevented training from starting.
+
+Usage:
+
+```
+python main.py --config_path xtts_config.json
+```
+"""
 
 import argparse
+import glob
+import json
+import os
+import sys
 
-def parse_args():
+import torch
+from TTS.bin.train_tts import main as train_tts_main
+
+
+def parse_args() -> argparse.Namespace:
+    """Parse command line arguments."""
     parser = argparse.ArgumentParser()
-    parser.add_argument('--config_path', type=str, default='config.json',
-                        help='Path to the main config file.')
-    # Add a dataset_config argument:
-    parser.add_argument('--dataset_config', type=str, default=None,
-                        help='Path to the dataset config file.')
+    parser.add_argument(
+        "--config_path",
+        type=str,
+        default="xtts_config.json",
+        help="Path to the main config file.",
+    )
+    parser.add_argument(
+        "--dataset_config",
+        type=str,
+        default=None,
+        help="Optional dataset config file.",
+    )
     return parser.parse_args()
 
 
-config_path = "aj_config.json"
+args = parse_args()
+config_path = args.config_path
 
-# Load config
+# Load config so obvious errors are surfaced early.
 try:
-    with open(config_path, "r") as f:
+    with open(config_path, "r", encoding="utf-8") as f:
         config = json.load(f)
-        # print("Loaded config:", config)
-except Exception as e:
+except Exception as e:  # pragma: no cover - defensive programming
     print("Error loading config file:", e)
     sys.exit(1)
 
@@ -55,9 +78,13 @@ def train():
     # Set up command-line arguments for train_tts_main
     sys.argv = [
         "train_tts",
-        "--config_path", config_path,
-        "--output_path", "output/"
+        "--config_path",
+        config_path,
+        "--output_path",
+        "output/",
     ]
+    if args.dataset_config:
+        sys.argv.extend(["--dataset_config", args.dataset_config])
     
     print("sys.argv = ", sys.argv)
 
