@@ -86,6 +86,21 @@ This will generate a sample file like:
 output/test-output.wav
 ```
 
+### 🗣️ Clone a Voice with XTTS
+
+If you simply want to synthesise speech in your own voice without
+retraining the model, you can leverage the pretrained
+**XTTS v2** model.  Provide a short reference audio clip of yourself and the
+text you would like the model to speak:
+
+```bash
+python synth_xtts.py --text "Hello from Scotland" --speaker_wav path/to/your_voice.wav --output output/greg.wav
+```
+
+This uses the default `tts_models/multilingual/multi-dataset/xtts_v2`
+checkpoint shipped with Coqui TTS to generate an audio file in
+`output/greg.wav`.
+
 ---
 
 ### 🧬 Train / Fine-Tune Model
