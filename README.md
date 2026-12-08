@@ -1,12 +1,14 @@
 # Gregg 2.0
 
-Local voice cloning for the owner's Scottish voice, starting with **Qwen3-TTS-12Hz-0.6B-Base** and an exact reference transcript. This milestone adds a Windows CLI, read-only dataset audit and listening protocol. No training, GUI or commercial deployment is included.
+Local voice cloning for the owner's Scottish voice, starting with **Qwen3-TTS-12Hz-0.6B-Base** and an exact reference transcript. Current work adds private reference comparisons and model benchmarking alongside the working Windows CLI. No training, GUI or commercial deployment is included.
 
-**GREGG-01A status:** the Windows Python 3.12 runtime is installed, the pinned checkpoint is downloaded, and local BF16/SDPA synthesis has produced **10 WAVs, including all nine fixed evaluation prompts**, on the RTX 3070 Ti 8GB with offline networking guards. Owner recordings are now present. Listening acceptance for Scottish recognisability, pronunciation and naturalness remains pending. See [actual runtime measurements and samples](docs/GREGG-01A_RUNTIME.md).
+**GREGG-02 status:** the owner has assessed the working GREGG-01A baseline. Voice identity, Scottish accent and pronunciation need improvement before production use. Development now focuses on controlled reference conditioning and model-size comparisons. The original CLI, checkpoint pins and ten baseline WAVs remain preserved. See [GREGG-02 tools and private local result locations](docs/GREGG-02.md), [current checkpoint screening](docs/GREGG-02_UPSTREAM.md) and [historical baseline measurements](docs/GREGG-01A_RUNTIME.md). Training awaits owner listening acceptance and separate authorisation.
 
 ## Start here
 
 - [Windows 11 / Python 3.12 / RTX 3070 Ti setup](docs/SETUP.md)
+- [GREGG-02 voice fidelity benchmarking](docs/GREGG-02.md)
+- [GREGG-02 upstream model comparison](docs/GREGG-02_UPSTREAM.md)
 - [GREGG-01A runtime acceptance and measured results](docs/GREGG-01A_RUNTIME.md)
 - [Separate historical voice exposure audit](docs/GIT_VOICE_EXPOSURE.md)
 - [Exact manual acceptance and evaluation procedure](docs/EVALUATION.md)
