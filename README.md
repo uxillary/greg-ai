@@ -2,11 +2,13 @@
 
 Local voice cloning for the owner's Scottish voice, starting with **Qwen3-TTS-12Hz-0.6B-Base** and an exact reference transcript. This milestone adds a Windows CLI, read-only dataset audit and listening protocol. No training, GUI or commercial deployment is included.
 
-**Status:** offline tests pass; no owner WAVs are present in this checkout. No cloned voice has been generated or listened to. Scottish recognisability, pronunciation, speed and 8GB GPU fit are unverified.
+**GREGG-01A status:** the Windows Python 3.12 runtime is installed, the pinned checkpoint is downloaded, and local BF16/SDPA synthesis has produced **10 WAVs, including all nine fixed evaluation prompts**, on the RTX 3070 Ti 8GB with offline networking guards. Owner recordings are now present. Listening acceptance for Scottish recognisability, pronunciation and naturalness remains pending. See [actual runtime measurements and samples](docs/GREGG-01A_RUNTIME.md).
 
 ## Start here
 
 - [Windows 11 / Python 3.12 / RTX 3070 Ti setup](docs/SETUP.md)
+- [GREGG-01A runtime acceptance and measured results](docs/GREGG-01A_RUNTIME.md)
+- [Separate historical voice exposure audit](docs/GIT_VOICE_EXPOSURE.md)
 - [Exact manual acceptance and evaluation procedure](docs/EVALUATION.md)
 - [Repository and dataset audit](docs/AUDIT.md)
 - [Architecture and roadmap](docs/ARCHITECTURE.md)
@@ -22,7 +24,7 @@ From PowerShell at the repository root, with 64-bit Python 3.12 installed:
 
 Use a clean mono WAV and its **exact spoken words**, including any hesitations. Start with 5–15 seconds, one speaker, no music or overlapping speech. The CLI accepts 1–30 seconds as a milestone guardrail. Use `English` for Scottish English; there is no Scottish language/accent switch. An exact transcript is required; this path does not use embedding-only cloning or automatic transcription.
 
-The first synthesis downloads a pinned public model snapshot (including its speech tokenizer) to the Hugging Face cache. Reference audio is decoded locally and passed as an in-memory waveform; no upload endpoint or hosted inference is used. Repeat with `--offline` after caching for offline inference. Output WAVs use the model's returned sample rate and PCM16. The CLI refuses existing outputs. See the setup guide for memory errors and offline-cache troubleshooting.
+The first synthesis downloads a pinned public model snapshot (including its speech tokenizer) into a revision-specific regular-file folder under `.hf-cache/gregg-models/` (or `HF_HOME`). This avoids Windows symlink privileges. Reference audio is decoded locally and passed as an in-memory waveform; no upload endpoint or hosted inference is used. Repeat with `--offline` after downloading for offline inference. Output WAVs use the model's returned sample rate and PCM16. The CLI refuses existing outputs. `--dtype auto` prefers BF16 on supported CUDA GPUs; FP16 failed during actual acceptance on this machine. Add `--metrics-json output/new-run.json` for timing, RTF and PyTorch GPU-memory peaks. See the setup guide for installation resume commands, memory errors and offline troubleshooting.
 
 ## Audit and checks
 
@@ -42,7 +44,7 @@ Audit exit code `1` means findings needing review (expected for this checkout); 
 
 ## Privacy and history
 
-Put reference audio and transcripts under `private/`; keep results and local run records under `output/`. Audio formats, model weights, NumPy/pickle speaker representations, voice-prompt folders and new environments are gitignored. This is accidental-staging protection, not encryption or access control. Never force-add these files. Use a local folder outside synced/cloud-backup locations if that is required by the owner's privacy needs.
+Put reference audio and transcripts under `private/`; keep results and local run records under `output/`. Audio formats, Audacity projects/sample blocks, model weights, NumPy/pickle speaker representations, voice-prompt folders and new environments are gitignored. This is accidental-staging protection, not encryption or access control. Never force-add these files. Use a local folder outside synced/cloud-backup locations if that is required by the owner's privacy needs.
 
 Legacy code, configs and dataset metadata remain in place. The original README is preserved byte for byte in `docs/LEGACY_README.md`; commit history is unchanged. Audio was previously committed and later removed, so historical blobs may still be accessible. No history rewrite or deletion was performed.
 

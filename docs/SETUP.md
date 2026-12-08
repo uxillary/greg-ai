@@ -14,7 +14,7 @@ nvidia-smi
 # ./scripts/setup-qwen.ps1 -PythonExe 'C:/path/to/Python312/python.exe'
 ```
 
-The script checks Python version/architecture and refuses **any existing** `.venv-qwen3`. It installs matching PyTorch/torchaudio 2.8.0 CUDA 12.6 wheels first, then `requirements-qwen.txt`, then `pip check`. `-EnvironmentOnly` creates the environment without installing runtime dependencies. It never changes the legacy environment, PATH or registry. Use the PowerShell execution policy permitted by your machine; no global execution-policy change is required by this project.
+The script checks Python version/architecture and refuses **any existing** `.venv-qwen3`. It installs matching PyTorch/torchaudio 2.8.0 CUDA 12.6 wheels first, then `requirements-qwen.txt` constrained by the observed `constraints-qwen-win-py312.txt` resolution, then `pip check`. `-EnvironmentOnly` creates the environment without installing runtime dependencies. It never changes the legacy environment, PATH or registry. Use the PowerShell execution policy permitted by your machine; no global execution-policy change is required by this project.
 
 For an environment already created with `-EnvironmentOnly`, or an interrupted installation, resume explicitly:
 
@@ -22,11 +22,11 @@ For an environment already created with `-EnvironmentOnly`, or an interrupted in
 ./.venv-qwen3/Scripts/python.exe --version
 ./.venv-qwen3/Scripts/python.exe -m pip install 'pip==25.3'
 ./.venv-qwen3/Scripts/python.exe -m pip install 'torch==2.8.0' 'torchaudio==2.8.0' --index-url https://download.pytorch.org/whl/cu126
-./.venv-qwen3/Scripts/python.exe -m pip install -r requirements-qwen.txt
+./.venv-qwen3/Scripts/python.exe -m pip install -r requirements-qwen.txt -c constraints-qwen-win-py312.txt
 ./.venv-qwen3/Scripts/python.exe -m pip check
 ```
 
-These are selected direct pins, not a fully resolved/hashes-locked environment or a claim of current latest versions. Qwen 0.1.1 pins Transformers 4.57.3 and Accelerate 1.12.0. Upstream also installs Gradio, SoX's Python wrapper, ONNX Runtime and other dependencies; this project runs no web app or demo. Do not install the old Coqui stack here. Record the complete successful resolution for reproducibility:
+The requirements select direct pins; `constraints-qwen-win-py312.txt` records the 89 installed package versions from GREGG-01A on Windows x64 / CPython 3.12.12. These are version constraints, not wheel hashes or a claim of latest versions. Qwen 0.1.1 pins Transformers 4.57.3 and Accelerate 1.12.0. Upstream also installs Gradio, SoX's Python wrapper, ONNX Runtime and other dependencies; this project runs no web app or demo. Do not install the old Coqui stack here. Record each successful resolution privately:
 
 ```powershell
 New-Item -ItemType Directory -Force output | Out-Null
@@ -54,27 +54,29 @@ torch.cuda.synchronize()
 '@ | ./.venv-qwen3/Scripts/python.exe -
 ```
 
-The default is CUDA float16 with `attn_implementation="sdpa"`. `--dtype bfloat16` is available if the runtime reports support; `--attention eager` is a diagnostic alternative and may need more memory. [FlashAttention's own installation guidance](https://github.com/Dao-AILab/flash-attention#installation-and-features) still treats Windows compilation as requiring further testing. The setup installs no FlashAttention and the CLI exposes no FlashAttention switch. Neither SDPA nor eager 8GB memory fit has been measured here.
+The default is `--dtype auto`: BF16 on CUDA GPUs reporting BF16 support, otherwise FP16; CPU uses float32. The RTX 3070 Ti passed the BF16 support check, and **BF16 + SDPA generated audio successfully**. Explicit FP16 + SDPA failed during generation with a device-side assertion; retry that failure in a new process using BF16. No model code or weights were patched. `--attention eager` is a diagnostic alternative and remains untested. [FlashAttention's own installation guidance](https://github.com/Dao-AILab/flash-attention#installation-and-features) still treats Windows compilation as requiring further testing. The setup installs no FlashAttention and the CLI exposes no FlashAttention switch. See [GREGG-01A measurements](GREGG-01A_RUNTIME.md) for actual 8GB results.
 
-If CUDA is unavailable, confirm this exact interpreter, `torch.version.cuda`, wheel source and driver first. If Windows reports a missing runtime DLL, check the [Microsoft Visual C++ x64 redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist). Do not try repairing the legacy environment. If GPU memory is exhausted, close other GPU applications, shorten input/reference, retain float16 and retry with a **new** output name. `--device cpu` uses float32 for diagnosis; it is not a speed or quality promise. Output truncation needs a listening check; adjust `--max-new-tokens` only after checking the complete spoken text.
+If CUDA is unavailable, confirm this exact interpreter, `torch.version.cuda`, wheel source and driver first. If Windows reports a missing runtime DLL, check the [Microsoft Visual C++ x64 redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist). Do not try repairing the legacy environment. If GPU memory is exhausted, close other GPU applications, shorten input/reference, retain the working BF16 dtype and retry with a **new** output name. `--device cpu` uses float32 for diagnosis; it is not a speed or quality promise. Output truncation needs a listening check; adjust `--max-new-tokens` only after checking the complete spoken text.
 
 ## Model cache and offline inference
 
-The CLI downloads the complete public `Qwen/Qwen3-TTS-12Hz-0.6B-Base` snapshot at `5d83992436eae1d760afd27aff78a71d676296fc` with documented `huggingface_hub.snapshot_download`, then passes the resolved local directory to Qwen. The snapshot includes `speech_tokenizer/`; do not copy only `model.safetensors`. The Hub listing is approximately 2.52GB; allow additional disk space for the runtime, cache and outputs. No separate tokenizer download is needed.
+The CLI downloads the complete public `Qwen/Qwen3-TTS-12Hz-0.6B-Base` snapshot at `5d83992436eae1d760afd27aff78a71d676296fc` with documented `huggingface_hub.snapshot_download(local_dir=...)`, then passes that local directory to Qwen. The snapshot includes `speech_tokenizer/`; do not copy only `model.safetensors`. The Hub listing is approximately 2.52GB; allow additional disk space for the runtime, cache and outputs. No separate tokenizer download is needed.
+
+GREGG-01A encountered `WinError 1314` with the Hub's symlink-based central snapshot cache. The CLI now uses the upstream-supported regular-file `local_dir` mode at `<HF_HOME>/gregg-models/<revision>`, defaulting to this repository's `.hf-cache/gregg-models/<revision>`. This needs neither administrator/developer-mode changes nor a package patch. Any partial earlier central-cache download is preserved. Keep this directory private/local and do not edit its model files.
 
 Optionally keep the model cache in this checkout (set this consistently for download and inference):
 
 ```powershell
 $env:HF_HOME = Join-Path (Get-Location) '.hf-cache'
-./.venv-qwen3/Scripts/python.exe -c "from huggingface_hub import snapshot_download; print(snapshot_download('Qwen/Qwen3-TTS-12Hz-0.6B-Base', revision='5d83992436eae1d760afd27aff78a71d676296fc'))"
+./.venv-qwen3/Scripts/python.exe -c "from pathlib import Path; from huggingface_hub import snapshot_download; r='5d83992436eae1d760afd27aff78a71d676296fc'; print(snapshot_download('Qwen/Qwen3-TTS-12Hz-0.6B-Base', revision=r, local_dir=str(Path('.hf-cache/gregg-models')/r)))"
 ```
 
 That command downloads public weights and needs no reference audio or login. It does not generate speech. For cloning, follow [EVALUATION.md](EVALUATION.md). `--offline` sets `HF_HUB_OFFLINE=1`, `TRANSFORMERS_OFFLINE=1` before runtime imports and requires the pinned cached snapshot. Hub telemetry is disabled by the CLI. An offline cache miss should fail with a readable error; reconnect to populate that same cache, then retry offline. A network-disconnected synthesis is the manual privacy acceptance check. Python helpers and unit mocks cannot prove the behaviour of an untested third-party runtime.
 
 No automatic reference normalisation, trimming, resampling-on-disk or transcription is performed. Qwen may resample the in-memory waveform internally. SoundFile handles PCM WAV I/O without an FFmpeg command. Upstream may emit a missing SoX executable warning even though its Python wrapper is installed. Diagnose a real import/inference failure before adding external binaries; no SoX or FFmpeg executable was validated for this milestone.
 
-## State created during this audit
+## Original GREGG-01 bootstrap state
 
 An isolated **CPython 3.12.12** interpreter was downloaded through uv 0.9.17 into ignored `output/python/`, without registering it or changing PATH. The setup script was executed with that explicit interpreter and `-EnvironmentOnly`, creating `.venv-qwen3`. A separate `.venv-checks` contains only `requirements-checks.txt` and their resolved dependencies. Keep `output/python/` while these environments refer to that base interpreter. The uv utility and inspected Qwen wheel are under ignored `output/` too.
 
-The full Qwen/PyTorch dependency installation, CUDA tensor smoke check, model download and inference have **not** been executed. Resume with the commands above. GPU inventory alone reported RTX 3070 Ti, 8192MiB, driver 621.47; that is not a successful inference test. See [VALIDATION.md](VALIDATION.md) for checks actually run.
+At the original GREGG-01 audit, full dependencies/model/inference were unverified. **GREGG-01A subsequently completed installation, CUDA computation, checkpoint download and local BF16 inference.** See [GREGG-01A_RUNTIME.md](GREGG-01A_RUNTIME.md) for current measured results and the separate [historical exposure report](GIT_VOICE_EXPOSURE.md). The legacy environment remains untouched.

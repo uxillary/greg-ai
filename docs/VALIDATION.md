@@ -1,5 +1,7 @@
 # Validation and changed files — 8 December 2026
 
+This is the **original GREGG-01 offline validation record**, before the owner restored recordings and requested runtime installation. Its missing-audio/unverified-inference statements describe that earlier state. Current actual hardware/runtime acceptance is recorded separately in [GREGG-01A_RUNTIME.md](GREGG-01A_RUNTIME.md); historical voice exposure is in [GIT_VOICE_EXPOSURE.md](GIT_VOICE_EXPOSURE.md).
+
 ## Offline tests
 
 **33 tests passed** on Windows with CPython **3.12.12**, NumPy 2.2.6, SoundFile 0.13.1 and Ruff 0.14.8 in separate `.venv-checks`.

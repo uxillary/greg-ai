@@ -2,6 +2,8 @@
 
 Sources checked on **8 December 2026**. These are upstream declarations and distribution obligations relevant to this milestone; they do not resolve this repository's missing licence or the rights to recordings/transcripts. No weights are redistributed here.
 
+GREGG-01A subsequently installed the selected runtime and downloaded the pinned weights locally. Both Safetensors files were SHA256-verified against the pinned repository's public Hugging Face LFS metadata using `HfApi.model_info(..., files_metadata=True)`: main weights `180b3b10eb1c9f1b4db7806d5475bae3071c0243c299d49926bab1da3b6946f6`, bundled speech tokenizer `836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258`. Actual runtime results are in [GREGG-01A_RUNTIME.md](GREGG-01A_RUNTIME.md). The release-wheel inspection described below remains the original audit's provenance record.
+
 ## Selected artifacts
 
 | Component | Selected version/revision | Verified source / licence |
@@ -22,7 +24,7 @@ The inspected `qwen_tts-0.1.1-py3-none-any.whl` SHA256 is:
 11a290d8dabc7ef91a90c54478c8ab19b3edb1d85c0882313721892bdc4af15d
 ```
 
-It matches PyPI's published hash. The wheel's Python source/API and included Apache licence were inspected locally under ignored `output/upstream/`; it was not installed for inference. Documentation on moving upstream `main` is explanatory; the released wheel and its hash identify the runtime selected here. `requirements-qwen.txt` pins direct packages but not every transitive dependency. A Windows Python 3.12 resolution check succeeded; that is not a successful install/import/inference claim. Save `pip freeze` after actual acceptance before producing a full runtime lock.
+It matches PyPI's published hash. The wheel's Python source/API and included Apache licence were inspected locally under ignored `output/upstream/` during the original audit; GREGG-01A later installed `qwen-tts==0.1.1` for actual inference. Documentation on moving upstream `main` is explanatory; the released wheel and its hash identify the selected runtime. `requirements-qwen.txt` pins direct packages, while `constraints-qwen-win-py312.txt` records all 89 versions from the installed Windows Python 3.12.12 environment. The constraints have been checked against that environment with pip's offline/no-index dry run; they are version pins, not a hashes-locked wheel distribution.
 
 Qwen's wheel also declares Gradio, librosa, torchaudio, soundfile, `sox`, ONNX Runtime and einops. These resolve through pip, even though this milestone invokes no Gradio UI or ONNX service. A future packaged product needs a complete **resolved** dependency/binary licence inventory, including numerical libraries and CUDA redistribution terms. The Python `sox` wrapper and a separately installed SoX executable are distinct artifacts with distinct terms. No external SoX/FFmpeg executable is installed or bundled by these scripts.
 
@@ -36,7 +38,7 @@ The official [Qwen quickstart](https://github.com/QwenLM/Qwen3-TTS#quickstart) r
 
 The inspected 0.1.1 wheel exposes these arguments. All model inference calls go through those public methods; no internal model fields or patched implementation are used. `max_new_tokens` is a documented generation cap, not a duration/quality guarantee. The Base model does not document instruction-based emotion control, so there is no invented `instruct`/Scottish-accent argument here.
 
-Hugging Face documents [snapshot downloads at a specific revision](https://huggingface.co/docs/huggingface_hub/guides/download) and [offline/telemetry environment variables](https://huggingface.co/docs/huggingface_hub/package_reference/environment_variables). Our CLI downloads the entire pinned snapshot and loads its resolved directory, preventing different wrapper loading stages from independently selecting a changing branch. The tokenizer resides inside that snapshot.
+Hugging Face documents [snapshot downloads at a specific revision and regular-file local folders](https://huggingface.co/docs/huggingface_hub/guides/download) and [offline/telemetry environment variables](https://huggingface.co/docs/huggingface_hub/package_reference/environment_variables). Our CLI downloads the entire pinned snapshot into its own revision-specific `local_dir` and loads that directory, preventing different wrapper loading stages from independently selecting a changing branch. The tokenizer resides inside that snapshot. GREGG-01A selected regular-file local directories after encountering Windows symlink privilege error 1314 with the central snapshot cache.
 
 Transformers documents [SDPA and eager attention selection](https://huggingface.co/docs/transformers/v4.57.3/en/attention_interface). The inspected Qwen wheel declares SDPA support. The separate [FlashAttention project](https://github.com/Dao-AILab/flash-attention#installation-and-features) describes Linux requirements and incomplete Windows compilation validation. Qwen's example using FlashAttention is not evidence that it works on this Windows machine; it is omitted from this setup.
 
