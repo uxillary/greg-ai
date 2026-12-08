@@ -1,0 +1,6 @@
+# Isolated RS01 runtime; no TTS, torch or model dependencies.
+PySide6==6.10.1
+sounddevice==0.5.3
+soundfile==0.13.1
+numpy==2.2.6
+pyqtgraph==0.14.0

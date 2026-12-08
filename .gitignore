@@ -74,6 +74,7 @@ TTS/
 .venv-chatterbox/
 .venv-cosyvoice/
 .venv-pocket/
+.venv-studio/
 private/
 references/
 models/
