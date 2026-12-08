@@ -101,3 +101,9 @@ models/
 **/voice_prompts/
 *speaker_embedding*
 *voice_clone_prompt*
+
+# Audacity projects contain recoverable personal recordings too
+*.aup
+*.aup3
+*.aup3-*
+*.au

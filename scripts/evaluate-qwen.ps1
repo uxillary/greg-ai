@@ -22,11 +22,12 @@ foreach ($item in $evaluation.prompts) {
     # UTF-8 files avoid Windows native argument quoting/code-page changes to evaluation text.
     $textPath = Join-Path $destination ($item.id + ".txt")
     $wavPath = Join-Path $destination ($item.id + ".wav")
+    $metricsPath = Join-Path $destination ($item.id + ".metrics.json")
     [System.IO.File]::WriteAllText($textPath, $item.text, [System.Text.UTF8Encoding]::new($false))
     & $python (Join-Path $repoRoot "synth_qwen.py") --reference-wav $referencePath `
         --reference-text-file $transcriptPath --text-file $textPath `
         --language $evaluation.language --output $wavPath --seed $evaluation.seed `
-        --max-new-tokens $evaluation.max_new_tokens @offlineArgs
+        --max-new-tokens $evaluation.max_new_tokens --metrics-json $metricsPath @offlineArgs
     if ($LASTEXITCODE -ne 0) { throw "Generation failed for $($item.id). Existing results were kept." }
 }
 Write-Host "Generated prompts. Listen and record results using docs/EVALUATION.md."

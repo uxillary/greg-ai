@@ -31,7 +31,10 @@ class CloningTests(unittest.TestCase):
         self.seed = Mock()
         self.torch = SimpleNamespace(
             cuda=SimpleNamespace(is_available=Mock(return_value=True),
-                                 is_bf16_supported=Mock(return_value=True)),
+                                 is_bf16_supported=Mock(return_value=True),
+                                 synchronize=Mock(), reset_peak_memory_stats=Mock(),
+                                 max_memory_allocated=Mock(return_value=1000),
+                                 max_memory_reserved=Mock(return_value=2000)),
             inference_mode=nullcontext, float16="fp16", bfloat16="bf16", float32="fp32")
         self.runtime = {"torch": self.torch,
                         "qwen_tts": SimpleNamespace(Qwen3TTSModel=SimpleNamespace(
@@ -50,9 +53,12 @@ class CloningTests(unittest.TestCase):
         self.assertEqual(self.run_cli(), 0)
         self.download.assert_called_once_with(repo_id=cli.MODEL_ID,
                                                revision=cli.MODEL_REVISION,
+                                               local_dir=str(Path(os.environ.get(
+                                                   "HF_HOME", Path(cli.__file__).resolve().parent /
+                                                   ".hf-cache")) / "gregg-models" / cli.MODEL_REVISION),
                                                local_files_only=False)
         self.load.assert_called_once_with("resolved-pinned-snapshot", device_map="cuda:0",
-                                          dtype="fp16", attn_implementation="sdpa")
+                                          dtype="bf16", attn_implementation="sdpa")
         kwargs = self.model.generate_voice_clone.call_args.kwargs
         self.assertEqual(kwargs["ref_text"], "Aye, this is exactly what I said.")
         self.assertEqual(kwargs["text"], "Hello from Edinburgh.")
@@ -79,6 +85,17 @@ class CloningTests(unittest.TestCase):
         self.assertEqual(self.run_cli("--device", "cpu", "--attention", "eager"), 0)
         self.assertEqual(self.load.call_args.kwargs["dtype"], "fp32")
         self.assertEqual(self.load.call_args.kwargs["attn_implementation"], "eager")
+
+    def test_auto_uses_float16_when_bfloat16_is_unsupported(self):
+        self.torch.cuda.is_bf16_supported.return_value = False
+        self.assertEqual(self.run_cli(), 0)
+        self.assertEqual(self.load.call_args.kwargs["dtype"], "fp16")
+
+    def test_device_assert_suggests_fresh_process_and_upstream_dtype(self):
+        self.load.side_effect = RuntimeError("CUDA error: device-side assert triggered")
+        self.assertEqual(self.run_cli("--dtype", "float16"), 1)
+        self.assertIn("new process", self.stderr.getvalue())
+        self.assertIn("--dtype bfloat16", self.stderr.getvalue())
 
     def test_existing_output_and_reference_preserved(self):
         self.output.parent.mkdir()
@@ -167,6 +184,32 @@ class CloningTests(unittest.TestCase):
         self.model.generate_voice_clone.side_effect = generate
         self.assertEqual(self.run_cli(), 1)
         self.assertEqual(self.output.read_bytes(), b"created by someone else")
+
+    def test_metrics_report_duration_rtf_and_cuda_peaks(self):
+        import json
+        metrics = self.root / "metrics.json"
+        self.assertEqual(self.run_cli("--metrics-json", str(metrics)), 0)
+        report = json.loads(metrics.read_text())
+        self.assertEqual(report["audio_duration_seconds"], 0.5)
+        self.assertAlmostEqual(report["real_time_factor"], report["generation_seconds"] / 0.5)
+        self.assertEqual(report["generation_peak_cuda"]["reserved_bytes"], 2000)
+        self.assertEqual(self.torch.cuda.reset_peak_memory_stats.call_count, 2)
+        self.assertEqual(self.torch.cuda.synchronize.call_count, 3)
+
+    def test_metrics_cannot_overwrite_existing_file_or_audio(self):
+        metrics = self.root / "metrics.json"
+        metrics.write_text("preserve")
+        for path in (metrics, self.output, self.reference):
+            self.assertEqual(self.run_cli("--metrics-json", str(path)), 1)
+        self.assertEqual(metrics.read_text(), "preserve")
+        self.download.assert_not_called()
+
+    def test_cpu_metrics_have_no_cuda_peaks(self):
+        import json
+        metrics = self.root / "metrics.json"
+        self.assertEqual(self.run_cli("--device", "cpu", "--metrics-json", str(metrics)), 0)
+        self.assertIsNone(json.loads(metrics.read_text())["generation_peak_cuda"]["allocated_bytes"])
+        self.torch.cuda.synchronize.assert_not_called()
 
 
 if __name__ == "__main__":

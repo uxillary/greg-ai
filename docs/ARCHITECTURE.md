@@ -2,6 +2,8 @@
 
 ## Milestone 1: local inference
 
+GREGG-01A has installed the isolated runtime and produced measured offline BF16/SDPA WAVs on the RTX 3070 Ti 8GB. See [actual acceptance results](GREGG-01A_RUNTIME.md). The software/runtime gate and the owner's voice-recognition/listening gate are reported separately; the latter remains pending.
+
 ```mermaid
 flowchart LR
   A[Private local mono WAV] --> C[synth_qwen.py input checks]
