@@ -1,196 +1,51 @@
-# Gregg 🗣️🇬🇧  
-**Scottish AI Voice Model — TTS Fine-tuning Project**
+# Gregg 2.0
 
-Welcome to **Gregg**, a voice cloning project using AI to train a custom Scottish accent voice (nicknamed “Greg”). This repository uses **Tacotron2** for spectrogram generation and **HiFi-GAN** for waveform synthesis to create high-quality, expressive speech from text.
+Local voice cloning for the owner's Scottish voice, starting with **Qwen3-TTS-12Hz-0.6B-Base** and an exact reference transcript. This milestone adds a Windows CLI, read-only dataset audit and listening protocol. No training, GUI or commercial deployment is included.
 
----
+**Status:** offline tests pass; no owner WAVs are present in this checkout. No cloned voice has been generated or listened to. Scottish recognisability, pronunciation, speed and 8GB GPU fit are unverified.
 
-## 🎯 Project Goals
+## Start here
 
-- Train a natural-sounding voice model for “Greg” (Scottish accent)
-- Use open-source tools for fine-tuning on a small custom dataset
-- Experiment with phoneme settings, audio quality, and inference improvements
+- [Windows 11 / Python 3.12 / RTX 3070 Ti setup](docs/SETUP.md)
+- [Exact manual acceptance and evaluation procedure](docs/EVALUATION.md)
+- [Repository and dataset audit](docs/AUDIT.md)
+- [Architecture and roadmap](docs/ARCHITECTURE.md)
+- [Upstream versions, APIs, citations and commercial-use obligations](docs/UPSTREAM.md)
+- [Preserved legacy README](docs/LEGACY_README.md) — historical instructions, including known inaccuracies; not the current setup guide.
 
----
+From PowerShell at the repository root, with 64-bit Python 3.12 installed:
 
-## 🛠️ Core Features
-
-- ✅ **Tacotron2 + HiFi-GAN**: Neural TTS stack for clear speech synthesis  
-- ✅ **LJSpeech-compatible Formatting**: Flexible with `metadata.csv`  
-- ✅ **Custom Voice Training**: Easily fine-tune using your own recordings  
-- ✅ **Configurable Output**: Adjust all model, training, and audio parameters via `config.json`  
-- ✅ **Test Sentences**: Quickly generate inference output from predefined sentences  
-- ✅ **Supports English Phonemizer**: For improved pronunciation control  
-
----
-
-## 📦 Requirements
-
-- Python 3.7+
-- PyTorch with GPU support recommended
-- FFmpeg installed and accessible in PATH
-
-Install dependencies:
-
-```bash
-pip install -r requirements.txt
+```powershell
+./scripts/setup-qwen.ps1
+./.venv-qwen3/Scripts/python.exe synth_qwen.py --reference-wav private/reference.wav --reference-text-file private/reference.txt --text "Aye, hello from Edinburgh." --language English --output output/first-gregg.wav
 ```
 
----
+Use a clean mono WAV and its **exact spoken words**, including any hesitations. Start with 5–15 seconds, one speaker, no music or overlapping speech. The CLI accepts 1–30 seconds as a milestone guardrail. Use `English` for Scottish English; there is no Scottish language/accent switch. An exact transcript is required; this path does not use embedding-only cloning or automatic transcription.
 
-## ⚙️ Configuration
+The first synthesis downloads a pinned public model snapshot (including its speech tokenizer) to the Hugging Face cache. Reference audio is decoded locally and passed as an in-memory waveform; no upload endpoint or hosted inference is used. Repeat with `--offline` after caching for offline inference. Output WAVs use the model's returned sample rate and PCM16. The CLI refuses existing outputs. See the setup guide for memory errors and offline-cache troubleshooting.
 
-Example `config.json` snippet:
+## Audit and checks
 
-```json
-{
-  "model": "Tacotron2",
-  "generator_model": "HiFi-GAN",
-  "audio_config": {
-    "sample_rate": 22050,
-    "fft_size": 1024,
-    "hop_length": 256
-  },
-  "training_config": {
-    "epochs": 100,
-    "batch_size": 16,
-    "learning_rate": 0.001
-  },
-  "datasets": [
-    {
-      "formatter": "ljspeech",
-      "path": "dataset/",
-      "meta_file_train": "metadata.csv",
-      "language": "English",
-      "phonemizer": "English"
-    }
-  ]
-}
+```powershell
+./.venv-qwen3/Scripts/python.exe commands/audit_dataset.py --extra metadata-export.csv
+# Optional full report; keep it private (output is gitignored).
+./.venv-qwen3/Scripts/python.exe commands/audit_dataset.py --extra metadata-export.csv --json > output/dataset-audit.json
+
+# Separate lightweight checks, no model/audio/GPU required:
+py -3.12 -m venv .venv-checks
+./.venv-checks/Scripts/python.exe -m pip install -r requirements-checks.txt
+./.venv-checks/Scripts/python.exe -m unittest discover -s tests -v
+./.venv-checks/Scripts/python.exe -m ruff check synth_qwen.py commands/audit_dataset.py tests
 ```
 
-💡 **Important**: Make sure the `"language"` is explicitly set to `"English"` — the model will error out otherwise.
+Audit exit code `1` means findings needing review (expected for this checkout); `0` means no structural findings, not verified spoken alignment. `--help` works without Qwen dependencies. Never run the legacy normalisation, cleaning or training scripts as part of this milestone: some write files on import or execution.
 
----
+## Privacy and history
 
-## 🧪 Usage
+Put reference audio and transcripts under `private/`; keep results and local run records under `output/`. Audio formats, model weights, NumPy/pickle speaker representations, voice-prompt folders and new environments are gitignored. This is accidental-staging protection, not encryption or access control. Never force-add these files. Use a local folder outside synced/cloud-backup locations if that is required by the owner's privacy needs.
 
-### 🔊 Generate Speech
+Legacy code, configs and dataset metadata remain in place. The original README is preserved byte for byte in `docs/LEGACY_README.md`; commit history is unchanged. Audio was previously committed and later removed, so historical blobs may still be accessible. No history rewrite or deletion was performed.
 
-```bash
-python main.py
-```
+## Licensing status
 
-This will generate a sample file like:
-
-```
-output/test-output.wav
-```
-
-### 🗣️ Clone a Voice with XTTS
-
-If you simply want to synthesise speech in your own voice without
-retraining the model, you can leverage the pretrained
-**XTTS v2** model.  Provide a short reference audio clip of yourself and the
-text you would like the model to speak:
-
-```bash
-python synth_xtts.py --text "Hello from Scotland" --speaker_wav path/to/your_voice.wav --output output/greg.wav
-```
-
-This uses the default `tts_models/multilingual/multi-dataset/xtts_v2`
-checkpoint shipped with Coqui TTS to generate an audio file in
-`output/greg.wav`.
-
----
-
-### 🧬 Train / Fine-Tune Model
-
-```bash
-python train_tts.py --config_path config.json --output_path output/
-```
-
-Training progress is saved to:
-
-```
-output/checkpoints/
-output/logs/
-```
-
-You can resume training with:
-
-```bash
-python train_tts.py --config_path config.json --continue_path output/
-```
-
----
-
-## 📁 Project Structure
-
-```
-greg-ai/
-├── config.json           # Main configuration
-├── main.py               # Synthesis entry point
-├── train_tts.py          # Training script
-├── dataset/              # Custom audio and metadata
-│   ├── metadata.csv
-│   └── wavs/
-├── output/               # Checkpoints, logs, generated audio
-├── .venv/                # Python virtual environment
-```
-
----
-
-## 🗃️ Dataset Format
-
-The dataset folder should follow this format:
-
-```
-dataset/
-├── metadata.csv    # Format: filename|transcript
-├── wavs/
-│   ├── clip1.wav
-│   ├── clip2.wav
-```
-
-- All audio files must be mono WAV format
-- Use a sample rate of **22050 Hz**
-- Match filenames exactly to `metadata.csv` entries
-
----
-
-## 🐞 Troubleshooting
-
-### ❌ `ValueError: The dataset language must be set to 'English'`
-
-Ensure that `"language": "English"` is set in the config and dataset section. Also make sure the phonemizer is valid for English or left out if unused.
-
----
-
-## 🙌 Credits
-
-- 🗣️ [Tacotron2](https://arxiv.org/abs/1712.05884)  
-- 🎵 [HiFi-GAN](https://arxiv.org/abs/2010.05646)  
-- 🎤 [LJSpeech Dataset](https://keithito.com/LJ-Speech-Dataset/)  
-- 🧠 [Coqui TTS](https://github.com/coqui-ai/TTS) — the library powering this repo
-
----
-
-## 📄 License
-
-MIT — free to use, modify, and share. See [LICENSE](./LICENSE) file for details.
-
----
-
-## 💬 Contact
-
-Built by **Adam** — [adam@ajstudios.dev](mailto:adam@ajstudios.dev)  
-Project repo: [github.com/uxillary/greg-ai](https://github.com/uxillary/greg-ai)
-
----
-
-## 🚧 Future Plans
-
-- XTTS v2 support for multi-speaker synthesis  
-- Dataset augmentation via phoneme control  
-- Real-time inference UI using Streamlit or Gradio  
-- Voice personality tuning and expression embedding
+Qwen code, the selected Base checkpoint and its speech tokenizer declare Apache-2.0, which permits commercial use subject to its conditions. See [UPSTREAM.md](docs/UPSTREAM.md) for verified sources and redistribution duties. The legacy README claimed MIT, but this checkout has **no LICENSE file**; the repository's own grant and recording/text rights need owner resolution before commercial distribution. No commercial-readiness or audio-quality claim is made by this milestone.

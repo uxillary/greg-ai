@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "name": "gregg-scottish-v1",
+  "language": "English",
+  "seed": 42,
+  "max_new_tokens": 2048,
+  "prompts": [
+    {
+      "id": "places-01",
+      "category": "Scottish place names",
+      "text": "We're travelling from Edinburgh to Glasgow, then on to Stirling and Inverness.",
+      "listen_for": "Local pronunciation of Edinburgh, Glasgow, Stirling and Inverness; stable speaker identity."
+    },
+    {
+      "id": "places-02",
+      "category": "Scottish place names",
+      "text": "Is the next train for Kirkcaldy, Milngavie, Auchtermuchty or Ecclefechan?",
+      "listen_for": "Owner judges local place-name pronunciation; do not infer success from spelling."
+    },
+    {
+      "id": "chat-01",
+      "category": "conversation",
+      "text": "Aye, I'll put the kettle on. Do you fancy a wee cup of tea before we head out?",
+      "listen_for": "Natural conversational rhythm, vowels and contractions without a caricatured accent."
+    },
+    {
+      "id": "chat-02",
+      "category": "conversation",
+      "text": "Sorry, I didn't quite catch that. Did you say Tuesday morning, or Thursday afternoon?",
+      "listen_for": "Question intonation, clear distinction between Tuesday and Thursday, natural pauses."
+    },
+    {
+      "id": "expression-01",
+      "category": "expressive speech",
+      "text": "You got the job? That's brilliant! I knew you could do it!",
+      "listen_for": "Excitement suggested by wording and punctuation; Base has no promised emotion instruction control."
+    },
+    {
+      "id": "expression-02",
+      "category": "expressive speech",
+      "text": "I'm sorry things have been so difficult. Take your time; I'm here, and I'm listening.",
+      "listen_for": "Gentle phrasing and pauses; speaker identity retained across expressive prompts."
+    },
+    {
+      "id": "numbers-01",
+      "category": "numbers",
+      "text": "Your total is £37.45. The appointment is at 14:30 on 8 December 2026, and the reference is 3070.",
+      "listen_for": "Correct currency, decimal, time, date and digits; record the actual spoken reading."
+    },
+    {
+      "id": "numbers-02",
+      "category": "numbers",
+      "text": "We walked 3.5 kilometres in 42 minutes. Call 0131 555 0198 and ask for platform 12.",
+      "listen_for": "No omitted digits, correct decimal, phone-number grouping and units. Synthetic phone number."
+    },
+    {
+      "id": "narration-01",
+      "category": "longer narration",
+      "text": "By the time we reached the harbour, the rain had eased and the light was beginning to change. A small fishing boat moved slowly past the wall, its engine barely audible above the gulls. We stopped beside the old stone steps and watched the clouds lift from the hills. There was no hurry now. The train would not leave for another hour, and the cafe across the road had just opened. Inside, someone was setting out cups, while a radio played quietly behind the counter. It felt like an ordinary morning, but it was one we would remember.",
+      "listen_for": "Complete final sentence, no loops or dropped clauses, consistent timbre/accent, breathing and paragraph pacing."
+    }
+  ]
+}
