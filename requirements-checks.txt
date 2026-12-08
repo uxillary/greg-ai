@@ -1,0 +1,4 @@
+# Lightweight tests/lint only: no torch, model downloads, owner audio or GPU.
+numpy==2.2.6
+soundfile==0.13.1
+ruff==0.14.8

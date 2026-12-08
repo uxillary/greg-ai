@@ -1,0 +1,11 @@
+# Install torch/torchaudio first from the official cu126 index; see scripts/setup-qwen.ps1.
+# Direct pins, NOT a complete transitive lock. Save pip freeze after acceptance.
+torch==2.8.0
+torchaudio==2.8.0
+qwen-tts==0.1.1
+transformers==4.57.3
+accelerate==1.12.0
+huggingface-hub==0.36.0
+numpy==2.2.6
+librosa==0.11.0
+soundfile==0.13.1

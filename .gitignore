@@ -67,3 +67,37 @@ pip-delete-this-directory.txt
 # IDE Settings
 .idea/
 TTS/
+
+# Gregg 2.0: local runtime, recordings, generated audio and speaker representations
+.venv-qwen3/
+.venv-checks/
+private/
+references/
+models/
+.hf-cache/
+.pytest_cache/
+.ruff_cache/
+*.wav
+*.flac
+*.mp3
+*.m4a
+*.ogg
+*.opus
+*.aac
+*.aiff
+*.aif
+*.aifc
+*.wave
+*.wma
+*.pt
+*.ckpt
+*.safetensors
+*.npy
+*.npz
+*.pkl
+*.pickle
+**/embeddings/
+**/speaker_embeddings/
+**/voice_prompts/
+*speaker_embedding*
+*voice_clone_prompt*
