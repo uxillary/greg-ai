@@ -71,6 +71,9 @@ TTS/
 # Gregg 2.0: local runtime, recordings, generated audio and speaker representations
 .venv-qwen3/
 .venv-checks/
+.venv-chatterbox/
+.venv-cosyvoice/
+.venv-pocket/
 private/
 references/
 models/

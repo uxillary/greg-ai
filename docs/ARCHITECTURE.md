@@ -2,7 +2,7 @@
 
 ## Milestone 1: local inference
 
-GREGG-01A has installed the isolated runtime and produced measured offline BF16/SDPA WAVs on the RTX 3070 Ti 8GB. See [actual acceptance results](GREGG-01A_RUNTIME.md). The software/runtime gate and the owner's voice-recognition/listening gate are reported separately; the latter remains pending.
+GREGG-01A installed the isolated runtime and produced measured offline BF16/SDPA WAVs on the RTX 3070 Ti 8GB. See [historical runtime results](GREGG-01A_RUNTIME.md). The owner has now assessed the baseline: identity, accent and pronunciation need improvement. The listening quality gate remains unmet.
 
 ```mermaid
 flowchart LR
@@ -19,6 +19,12 @@ The CLI owns argument validation, local audio decoding, device/dtype choice, rep
 `commands/audit_dataset.py` is independent standard-library tooling. It reads metadata and PCM WAVs, checks structure, duration bounds, duplicate IDs/text/sample content and train/validation leakage, and prints a report. It does not prepare data, repair transcripts or change splits. The original legacy training entry points remain intact, independent of the Qwen environment. `eval/prompts.json` plus a thin PowerShell runner supplies fixed manual evaluation cases.
 
 ## Roadmap with evidence gates
+
+**GREGG-02 is the current milestone.** [The benchmark workflow](GREGG-02.md) adds a private reference library and JSON subprocess adapter alongside the unchanged baseline. Each engine uses an isolated interpreter; only the Qwen worker is implemented. [Upstream screening](GREGG-02_UPSTREAM.md) distinguishes checkpoint terms, maintenance and unverified Windows/VRAM assumptions. Private measurements and anonymous listening sets are in `output/GREGG-02/`.
+
+The experiment order is reference ICL versus speaker-only, reference selection/length diagnostics, documented text-conditioning/sampling controls, then a pinned Qwen 1.7B trial. Owner listening scores decide the next condition. Record new natural conversational references and compare on held-out text before installing another engine. CosyVoice 3 remains a later pronunciation-control candidate; Chatterbox retirement and Pocket's gated weights lower their immediate priority. No training or application expansion is planned at this gate.
+
+**Measured GREGG-02 findings:** all 28 short cases completed and are available as anonymous local samples. Qwen 1.7B fits the tested workload on the 8GB GPU (4.289GiB allocated, 4.492GiB reserved; sampled whole-device peak 6434MiB), with RTF 4.435–4.770. The two original seed-42 baseline cases are byte-reproducible, and the 245-file preservation audit reports no changes. Controlled reference modes, repeated/natural reference comparisons and parameter controls are complete; audible identity/accent/pronunciation improvement remains unassessed. The next gate is owner blind scoring, then an exact-transcript conversational-reference experiment. Do not infer a model winner from these technical measurements.
 
 | Stage | Work | Evidence required before the next stage |
 | --- | --- | --- |
