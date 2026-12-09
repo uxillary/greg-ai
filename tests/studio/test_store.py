@@ -154,10 +154,10 @@ class StoreTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.store.path("../../escape.wav")
 
-    def test_pilot_library_has_thirty_unique_original_prompts(self):
+    def test_expanded_library_has_five_hundred_unique_prompts(self):
         prompts = load_prompts()
-        self.assertEqual(len(prompts), 30)
-        self.assertEqual(len({p["id"] for p in prompts}), 30)
+        self.assertEqual(len(prompts), 500)
+        self.assertEqual(len({p["id"] for p in prompts}), 500)
         self.assertGreaterEqual(len({p["category"] for p in prompts}), 8)
 
     def test_identifier_collision_cannot_replace_existing_metadata_or_audio(self):

@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "baseline_manifest": "output/GREGG-02/runs/plan.json",
+  "baseline_manifest_sha256": "59881e01c8d657b970aca73fa00cc94f99f21d1d19a2bd73ddbfa7ff2aec8721",
+  "evaluation_manifest": "eval/prompts.json",
+  "evaluation_sha256": "59fb8bcf793ab4af551bc5a90e4c996e9265d0fd297bd4ec315e03366520c56d",
+  "frozen_other_manifests": {
+    "output/GREGG-02/runs-parameters/plan.json": "2dd5e4eaec3619f0b72a68dd008373e31936366f2f6112de5e12dafda1acc687",
+    "output/GREGG-02/runs-size/plan.json": "30f6b39c42a1f34b0d6598f9b78d2da50371f8c6e5ae15043ffd93faa5cae832"
+  },
+  "comparison_prompts": [
+    "chat-01",
+    "places-02"
+  ],
+  "seeds": [
+    42,
+    43
+  ],
+  "subjective_status": "No scores assumed; consult private scoring sheet"
+}

@@ -2,6 +2,8 @@
 
 Implemented 8 December 2026. **Combined RS01, RS02 and RS02A owner visual, microphone and listening acceptance remains pending. Stop here before RS03.** Owner screen-recording feedback informed the interface; it was not treated as a complete assessment of the audio or hardware.
 
+On 9 December the owner separately authorised [expanding the recording prompts to 500](PROMPT_LIBRARY.md). The original 30 and all existing recordings remain preserved. Reopen the app to load the larger list; this addition does not mark the outstanding hardware acceptance checks as passed.
+
 ## Launch and first test
 
 Close any older studio window, then open PowerShell and run:

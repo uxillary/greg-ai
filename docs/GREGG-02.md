@@ -45,4 +45,6 @@ Allocator peaks cover this process's Torch memory; generation includes resident 
 
 ## Evidence and next experiment
 
+The [Studio collection → GREGG-03 plan](GREGG-03_PLAN.md) now connects accepted recordings to 30/100/250/500 review checkpoints. `python -m gregg.studio_benchmark` provides read-only snapshots, metadata-only reviewed reference exports and preparation of existing-runner plans. Existing copied references remain supported. This integration preserves every GREGG-02 artifact and makes no new quality judgement; planning does not execute synthesis or authorise training.
+
 See [the upstream comparison](GREGG-02_UPSTREAM.md) for verified checkpoint licences, maintenance evidence and compatibility limits. Next, score the blind set, then record clean 8–15-second conversational references with exact transcripts using the private guide. Compare the preferred condition with these new references on held-out places, numbers and narration before installing another engine. CosyVoice 3 is a later pronunciation-control experiment; Pocket TTS requires gated-checkpoint review; Chatterbox's retirement lowers its priority. No model is declared a quality winner.

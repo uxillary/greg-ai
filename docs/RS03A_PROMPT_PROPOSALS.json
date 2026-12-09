@@ -1,0 +1,63 @@
+{
+  "status": "proposed_not_applied",
+  "requires_owner_decision": true,
+  "policy": "Original 30 and every prompt associated with any recording status are protected. Revalidate against the live DB before applying an approved change.",
+  "replacements": [
+    {
+      "prompt_id": "scot-0098",
+      "category": "phonetic diversity",
+      "expected_text_sha256": "06809ac623db6e95933bab60957fdb043a9c840afedee527180ccfe1d38673de",
+      "proposed_text": "I watched the ship pass the field where the sheep were grazing near the shore.",
+      "reason": "Introduce ship/sheep vowel contexts; replace the small/silver/spoon/slipped initial burst."
+    },
+    {
+      "prompt_id": "scot-0101",
+      "category": "phonetic diversity",
+      "expected_text_sha256": "8a146e17b339dd665ba3b8be8c3a1242e7b0bd1e824a07826559d822fba6d00b",
+      "proposed_text": "Her fur-lined coat brushed the fern as she reached beneath the fir tree.",
+      "reason": "Add sparse pre-R lexical contexts without prescribing whether the owner distinguishes their vowels."
+    },
+    {
+      "prompt_id": "scot-0141",
+      "category": "phonetic diversity",
+      "expected_text_sha256": "4d3fc6c352bd0400466520fdffb2f82660c44161f657da03c5bfe3222374d7f6",
+      "proposed_text": "Leave the green bead beside the sleeve, and I'll finish the stitching later.",
+      "reason": "Add vowel-length-relevant environments before a stop and voiced fricatives in ordinary connected speech."
+    },
+    {
+      "prompt_id": "scot-0166",
+      "category": "phonetic diversity",
+      "expected_text_sha256": "79329882a07af417418bf7a135b255722033ee354dab49428815f20ab9d11674",
+      "proposed_text": "I pulled on my boots and put the full bag beside the door.",
+      "reason": "Add FOOT/GOOSE lexical contexts; preserve any natural merger or difference in the owner voice."
+    },
+    {
+      "prompt_id": "scot-0147",
+      "category": "places",
+      "expected_text_sha256": "232f95312a35e0597e673c793784b18d5904fedc152cd10b27c819747d83f3f8",
+      "proposed_text": "We'll meet in Leven, then drive through Methil to see your aunt.",
+      "reason": "Optional Fife-local replacement for a distant-place sentence, subject to owner familiarity."
+    },
+    {
+      "prompt_id": "scot-0240",
+      "category": "places",
+      "expected_text_sha256": "96de48201bf7752d7ca7320f77fd882d8427239a6811f9c66b1e8ee7738c0a35",
+      "proposed_text": "I left the keys in Glenrothes, so we'll stop there before heading towards Lochgelly.",
+      "reason": "Optional additional Fife-local connected-speech context, subject to owner familiarity."
+    },
+    {
+      "prompt_id": "scot-0031",
+      "category": "conversation",
+      "expected_text_sha256": "9565b0b6d3cb7e3e4db69b424e3eb36547daaf0379eeef2d844bfbe6e128c98d",
+      "proposed_text": "That's fine. I'll give you a ring when I get back to the house.",
+      "reason": "Introduce a short acknowledgement followed by a longer phrase; broaden sentence rhythm."
+    },
+    {
+      "prompt_id": "scot-0233",
+      "category": "questions",
+      "expected_text_sha256": "d4d0cbb383083d311c310c203d991f9b1981065ae66bcbe673397c36457f5955",
+      "proposed_text": "You'll bring the keys, won't you? I'd like to open the hall before everyone arrives.",
+      "reason": "Introduce a natural tag question and a second short sentence instead of another single-clause request."
+    }
+  ]
+}
