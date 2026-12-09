@@ -47,9 +47,36 @@ class ReferenceLibrary:
         folder = self.root / safe_id(reference_id)
         record = json.loads((folder / "reference.json").read_text(encoding="utf-8"))
         master = folder / record["master"]
-        if master.parent.resolve() != folder or digest(master) != record["sha256"]:
+        if record.get("storage") == "external-private-master":
+            if not Path(record["master"]).is_absolute() or "private" not in master.resolve().parts:
+                raise ValueError("External master must be an absolute private path.")
+            if master.resolve() != Path(record["source"]).resolve():
+                raise ValueError("External source path changed.")
+        elif master.parent.resolve() != folder:
+            raise ValueError("Master path/hash changed; stop and inspect the library.")
+        if digest(master) != record["sha256"]:
             raise ValueError("Master path/hash changed; stop and inspect the library.")
         return record, master
+
+    def register_existing(self, reference_id, source, transcript, style, provenance):
+        """Register a reviewed private master by path/hash, without copying its audio."""
+        import soundfile as sf
+        source = Path(source).resolve()
+        safe_id(reference_id)
+        if "private" not in source.parts or not transcript.strip() or not style.strip():
+            raise ValueError("A private master, exact transcript and style are required.")
+        info = sf.info(source)
+        record = {"schema_version": 1, "id": reference_id, "source": str(source),
+                  "master": str(source), "storage": "external-private-master", "sha256": digest(source),
+                  "transcript": transcript.strip(), "style": style,
+                  "transcript_verification": "owner-confirmed-at-export",
+                  "sample_rate": info.samplerate, "channels": info.channels,
+                  "duration_seconds": info.duration, "derivations": [], "provenance": provenance}
+        folder = self.root / reference_id
+        folder.mkdir(parents=True, exist_ok=False)
+        with (folder / "reference.json").open("x", encoding="utf-8") as stream:
+            json.dump(record, stream, indent=2)
+        return record
 
     def derive(self, reference_id, derived_id, start=0, end=None, repeat=1, transcript=None):
         """Exact frame crop/repetition only; explicit transcript required for a crop."""

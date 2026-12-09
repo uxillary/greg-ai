@@ -159,16 +159,17 @@ class WorkflowTests(unittest.TestCase):
         controller.navigate(-100)
         self.assertEqual(controller.index, 0)
         controller.navigate(999)
-        self.assertEqual(controller.index, 29)
+        last = len(self.prompts) - 1
+        self.assertEqual(controller.index, last)
         controller.start(7, 48000)
         controller.navigate(-1)
-        self.assertEqual(controller.index, 29)
+        self.assertEqual(controller.index, last)
         controller.stop()
         self.wait_finished()
         controller.accept("Final sentence.")
-        self.assertEqual(controller.index, 29)
+        self.assertEqual(controller.index, last)
         second = Controller(self.store, self.prompts, FakeCapture)
-        self.assertEqual(second.index, 29)
+        self.assertEqual(second.index, last)
         second.close()
 
     def test_close_during_capture_waits_for_safe_finalization(self):
