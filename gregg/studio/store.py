@@ -40,7 +40,7 @@ class Store:
         self.database = self.root / "studio.sqlite3"
         with self.connect() as db:
             version = db.execute("PRAGMA user_version").fetchone()[0]
-            if version > 2:
+            if version > 3:
                 raise ValueError("This studio database needs a newer application version.")
             if version == 0:
                 db.executescript("""
@@ -69,6 +69,22 @@ class Store:
                     finally:
                         destination.close()
                 self._migrate_v2(db)
+                db.commit()
+            if version < 3:
+                if version == 2:
+                    backup = self.root / f"studio-pre-rs02a-{uuid.uuid4().hex}.sqlite3"
+                    with open(backup, "xb"):
+                        pass
+                    destination = sqlite3.connect(backup)
+                    try:
+                        db.backup(destination)
+                    finally:
+                        destination.close()
+                db.execute("BEGIN IMMEDIATE")
+                db.execute("""CREATE TABLE recording_notes (
+                    recording_id TEXT PRIMARY KEY REFERENCES recordings(id),
+                    review_later INTEGER NOT NULL DEFAULT 0)""")
+                db.execute("PRAGMA user_version = 3")
 
     @staticmethod
     def _migrate_v2(db):
@@ -331,3 +347,51 @@ class Store:
     def derivatives(self, identifier):
         with self.connect() as db:
             return [dict(row) for row in db.execute("SELECT * FROM derivatives WHERE recording_id=? ORDER BY timestamp", (identifier,))]
+
+    def mark_review_later(self, identifier, enabled=True):
+        self.get(identifier)
+        with self.connect() as db:
+            db.execute("INSERT INTO recording_notes VALUES (?,?) ON CONFLICT(recording_id) DO UPDATE SET review_later=excluded.review_later",
+                       (identifier, int(enabled)))
+
+    def library(self, query="", status="all", kind="all", later=False):
+        with self.connect() as db:
+            flags = {r[0] for r in db.execute("SELECT recording_id FROM recording_notes WHERE review_later=1")}
+            derived = [dict(r) for r in db.execute("SELECT * FROM derivatives ORDER BY timestamp")]
+        rows = self.rows()
+        originals = {r["id"]: r for r in rows}
+        items = [{**r, "kind": "master", "recording_id": r["id"], "review_later": r["id"] in flags} for r in rows]
+        for copy in derived:
+            parent = originals[copy["recording_id"]]
+            items.append({**parent, **copy, "transcript": parent["transcript"], "kind": "derived",
+                          "status": copy["status"], "parent_status": parent["status"], "derived_status": copy["status"],
+                          "duration": (copy["end_frame"] - copy["start_frame"]) / parent["sample_rate"],
+                          "review_later": parent["id"] in flags})
+        return [item for item in items if query.casefold() in (item["transcript"] + " " + item["category"]).casefold()
+                and (status == "all" or item["status"] == status)
+                and (kind == "all" or item["kind"] == kind)
+                and (not later or item["review_later"])]
+
+    def set_reference(self, identifier):
+        row = self.get(identifier)
+        if row["status"] != "accepted":
+            raise ValueError("Choose an accepted original recording as your personal reference.")
+        check_integrity(self.path(row["path"]), row["sample_rate"])
+        self.set_setting("personal_reference", identifier)
+
+    def reference(self):
+        identifier = self.setting("personal_reference")
+        if not identifier:
+            return None
+        try:
+            return self.get(identifier)
+        except ValueError:
+            return None
+
+    def session_experience(self, session_id):
+        rows = [r for r in self.rows() if r["status"] == "accepted" and r["session_id"] == session_id]
+        estimates = [json.loads(r["quality_json"]) for r in rows if r["quality_json"]]
+        seconds = sum(r["metrics"]["estimated_speech_duration"] for r in estimates if r["integrity"] == "valid")
+        return {"accepted": len(rows), "estimated_speech_seconds": seconds,
+                "target": max(1, int(self.setting("session_target", 10))),
+                "resume_prompt_index": self.setting("prompt_index", 0)}

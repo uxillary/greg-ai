@@ -92,6 +92,10 @@ class Capture:
         self.rms_dbfs = -160.0
         self.peak_hold = -160.0
         self.clipped_samples = 0
+        self.activity_threshold_dbfs = -50
+        self.activity_energy = 0.0
+        self.activity_frames = 0
+        self.activity_rms_dbfs = None
         self.clipped = False
         self.preview = np.empty(0, dtype=np.float32)
         self.thread = None
@@ -122,6 +126,11 @@ class Capture:
         recent = self.preview[-max(1, round(self.rate * .2)):]
         self.level = peak_db(recent)
         self.rms_dbfs = dbfs(rms(recent))
+        block_rms = rms(block)
+        if dbfs(block_rms) > self.activity_threshold_dbfs:
+            self.activity_energy += block_rms ** 2 * len(block)
+            self.activity_frames += len(block)
+            self.activity_rms_dbfs = dbfs((self.activity_energy / self.activity_frames) ** .5)
         self.peak_hold = max(self.peak_hold, peak_db(block))
         self.clipped_samples += int(np.count_nonzero(np.abs(block) >= .999))
         self.clipped = self.clipped_samples > 0

@@ -124,21 +124,35 @@ class CalibrationTests(unittest.TestCase):
 
     def test_wizard_progress_summary_save_and_cancel_stop(self):
         dialog = CalibrationDialog(self.store, [(4, "Synthetic mic")], "Synthetic mic", RATE, capture_factory=MeasuredCapture)
+        dialog.next()
         with patch("gregg.studio.calibration_ui.check_device"):
             dialog.verify()
+        dialog.next()
         for amplitude in (.0003, .12, .3):
             dialog.start_measurement()
             dialog.calibration.capture.complete(amplitude)
             dialog.tick()
             self.assertIsNone(dialog.calibration.capture)
-        self.assertIn("SUMMARY", dialog.heading.text())
+            dialog.next()
+        self.assertEqual(dialog.step, 5)
+        dialog.start_measurement()
+        dialog.test_capture.complete(.12)
+        dialog.tick()
+        with patch("gregg.studio.calibration_ui.sd.check_output_settings"), patch("gregg.studio.calibration_ui.sd.play"), patch("gregg.studio.calibration_ui.sd.stop"):
+            dialog.play_test()
+            dialog.stop_playback()
+        dialog.listened.setChecked(True)
+        dialog.next()
+        self.assertIn("7 / 7", dialog.heading.text())
         self.assertTrue(dialog.save_button.isEnabled())
         dialog.save()
         self.assertTrue(dialog.saved_id)
         cancelled = CalibrationDialog(self.store, [(4, "Synthetic mic")], "Synthetic mic", RATE, capture_factory=MeasuredCapture)
         cancelled.show()
+        cancelled.next()
         with patch("gregg.studio.calibration_ui.check_device"):
             cancelled.verify()
+        cancelled.next()
         cancelled.start_measurement()
         cancelled.reject()
         cancelled.tick()
