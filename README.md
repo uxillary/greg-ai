@@ -2,12 +2,13 @@
 
 Local voice cloning for the owner's Scottish voice, starting with **Qwen3-TTS-12Hz-0.6B-Base** and an exact reference transcript. Alongside private reference comparisons and model benchmarking, **RS01/RS02 provide a separate local desktop recording studio** with microphone calibration, advisory quality checks and non-destructive edge trimming. No training or commercial deployment is included.
 
-**RS02:** launch the installed studio with `./scripts/launch-studio.ps1`. It uses its own `.venv-studio` environment and `private/studio/` library. The microphone stays off until an explicit Record, Test or calibration Start action. See [calibration, quality guidance, trimming and the combined acceptance checklist](docs/RS02.md), plus [initial setup and recording workflow](docs/RS01.md). Combined RS01/RS02 owner visual, microphone and listening acceptance remains pending; RS03 has not started.
+**RS02A:** launch the installed studio with `./scripts/launch-studio.ps1` or `./.venv-studio/Scripts/python.exe -m gregg.studio`. The seven-step calibration wizard now includes microphone-type positioning, timed measurements and listen-back. A larger level coach, personal reference, optional countdown, review-later flow and searchable voice library refine the existing dark studio. For a headset, explicitly choose **Headset / boom microphone**. The isolated `.venv-studio` and private library are retained. See [RS02A usage and the combined acceptance checklist](docs/RS02A.md), [RS02 analysis/trimming methodology](docs/RS02.md) and [initial setup](docs/RS01.md). Combined RS01/RS02/RS02A owner visual, microphone and listening acceptance remains pending; RS03 has not started.
 
 **GREGG-02 status:** the owner has assessed the working GREGG-01A baseline. Voice identity, Scottish accent and pronunciation need improvement before production use. Development now focuses on controlled reference conditioning and model-size comparisons. The original CLI, checkpoint pins and ten baseline WAVs remain preserved. See [GREGG-02 tools and private local result locations](docs/GREGG-02.md), [current checkpoint screening](docs/GREGG-02_UPSTREAM.md) and [historical baseline measurements](docs/GREGG-01A_RUNTIME.md). Training awaits owner listening acceptance and separate authorisation.
 
 ## Start here
 
+- [RS02A guided recording, voice library and combined owner acceptance](docs/RS02A.md)
 - [RS02 calibration, quality guidance, trimming and combined acceptance](docs/RS02.md)
 - [RS01 recording studio: launch, workflow, recovery and acceptance](docs/RS01.md)
 - [Windows 11 / Python 3.12 / RTX 3070 Ti setup](docs/SETUP.md)

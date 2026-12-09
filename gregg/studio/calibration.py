@@ -5,6 +5,7 @@ import numpy as np
 
 from .audio import Capture
 from .quality import Targets, dbfs, measure, rms
+from .guidance import position_advice
 
 STAGES = (
     ("room", "Room silence", 5, "Stay quiet for five seconds. Keep the microphone in the position you will use for recording."),
@@ -14,7 +15,7 @@ STAGES = (
 
 
 class Calibration:
-    def __init__(self, store, device, device_key, rate, capture_factory=Capture):
+    def __init__(self, store, device, device_key, rate, capture_factory=Capture, category="unknown"):
         self.store, self.device, self.device_key, self.rate = store, device, device_key, rate
         self.capture_factory = capture_factory
         self.targets = store.targets()
@@ -23,6 +24,17 @@ class Calibration:
         self.results = {}
         self.error = ""
         self.cancelled = False
+        self.category = category
+        self.test_review = None
+
+    def rewind(self, index):
+        if self.capture:
+            raise ValueError("Stop the measurement before retrying.")
+        for key, *_ in STAGES[index:]:
+            self.results.pop(key, None)
+        self.index = index
+        self.test_review = None
+        self.error = ""
 
     def start(self):
         if self.capture or self.index >= len(STAGES) or self.cancelled:
@@ -30,6 +42,7 @@ class Calibration:
         self.error = ""
         _, _, seconds, _ = STAGES[self.index]
         self.capture = self.capture_factory(self.device, self.rate, collect=True, target_seconds=seconds)
+        self.capture.activity_threshold_dbfs = max(-65, self.results["room"]["rms_dbfs"] + 10) if "room" in self.results else -50
         self.capture.start()
 
     def poll(self):
@@ -65,26 +78,33 @@ class Calibration:
             raise ValueError("Complete all three calibration measurements before saving.")
         room, speech, loud = (self.results[key] for key in ("room", "speech", "loud"))
         noise = room["rms_dbfs"]
-        snr = speech["rms_dbfs"] - noise
+        active = speech["estimated_speech_rms_dbfs"]
+        snr = active - noise if active is not None else None
         reasons = []
         t = self.targets
         if noise > t.noise_max:
             reasons.append("The room measurement is above your noise guide. Try reducing nearby noise, then recalibrate.")
-        if speech["peak_dbfs"] < t.peak_low or speech["rms_dbfs"] < t.rms_low:
-            reasons.append("Natural speech is quiet. Move slightly closer or increase input gain, then repeat calibration.")
-        if speech["peak_dbfs"] > t.peak_high or speech["rms_dbfs"] > t.rms_high:
+        if active is None:
+            reasons.append("Little speech-like activity was found. Check the selected input and mute switch, then repeat in your normal voice.")
+        elif active < t.rms_low:
+            reasons.append("Speech-active level is quiet. " + position_advice(self.category)[2] + "; raise input gain slightly if available. Keep your natural voice.")
+        if speech["peak_dbfs"] < t.peak_low:
+            reasons.append("Peaks are below your guide. Listen to the test before changing gain; a lower peak alone does not make a take unusable.")
+        if speech["peak_dbfs"] > t.peak_high or (active is not None and active > t.rms_high):
             reasons.append("Natural speech is above your level guide. Reduce input gain slightly, then repeat calibration.")
         if loud["clipped_samples"] or speech["clipped_samples"]:
             reasons.append("Near-full-scale samples suggest clipping. Reduce input gain before the next take.")
         elif loud["peak_dbfs"] > -3:
             reasons.append("Louder speech leaves less than 3 dB headroom. Consider reducing input gain.")
-        if snr < t.snr_min:
+        if snr is not None and snr < t.snr_min:
             reasons.append("Speech and room levels are close. Check microphone selection and position; a quieter room may help.")
         if loud["peak_dbfs"] < speech["peak_dbfs"] - 3:
             reasons.append("The louder step was quieter than normal speech. Consider repeating the test for a useful headroom reference.")
         if not reasons:
             reasons.append("Levels fit your guides. Keep this gain and microphone position for consistent takes.")
-        return {"version": 1, "noise_dbfs": noise, "speech_rms_dbfs": speech["rms_dbfs"],
+        return {"version": 2, "noise_dbfs": noise, "speech_rms_dbfs": speech["rms_dbfs"],
+                "speech_active_rms_dbfs": active, "speech_whole_rms_dbfs": speech["rms_dbfs"],
+                "microphone_category": self.category, "test_review": self.test_review,
                 "speech_peak_dbfs": speech["peak_dbfs"], "loud_peak_dbfs": loud["peak_dbfs"],
                 "headroom_db": -loud["peak_dbfs"], "estimated_snr_db": snr,
                 "targets": asdict(t), "measurements": self.results,

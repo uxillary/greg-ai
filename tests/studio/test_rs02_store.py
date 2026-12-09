@@ -161,7 +161,7 @@ class MigrationTests(unittest.TestCase):
             self.assertEqual(len(list(root.glob("studio-pre-rs02-*.sqlite3"))), 1)
             self.assertEqual(master.read_bytes(), original)
             with store.connect() as db:
-                self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 2)
+                self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 3)
 
     def test_newer_schema_is_refused_without_rewriting_version(self):
         with tempfile.TemporaryDirectory() as temp:

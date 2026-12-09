@@ -170,7 +170,7 @@ def assess(metrics, targets=None, calibration=None, baseline=None, conditions=No
         advise(2, "Little speech-like activity was found. Listen to the take; check the microphone and input gain.")
     elif speech is not None and speech < targets.rms_low:
         advise(2 if speech < targets.rms_low - 10 else 1,
-               "The recording is quiet. Move slightly closer or increase input gain for the next take.")
+               "The recording is quiet. Check microphone positioning or increase input gain slightly; keep your natural voice.")
     elif speech is not None and speech > targets.rms_high:
         advise(1, "Average activity level is above your guide. Consider reducing input gain.")
     if metrics["peak_dbfs"] > targets.peak_high and not metrics["clipped_samples"]:
