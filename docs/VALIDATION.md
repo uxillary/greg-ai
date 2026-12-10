@@ -28,7 +28,7 @@ Passed:
 
 Created isolated `.venv-qwen3` using `scripts/setup-qwen.ps1 -PythonExe <isolated-3.12.12-path> -EnvironmentOnly`. Re-running setup against that existing environment was correctly refused, with old/new environment configuration hashes unchanged. No legacy interpreter/package installation was modified.
 
-`uv==0.9.17` successfully resolved `requirements-qwen.txt` for the Windows CPython 3.12 environment through PyPI; the candidate resolution has 89 packages and is saved under ignored `output/qwen-resolved.txt`. The resolver printed warnings about skipping incompatible historical distribution files; it exited zero. This checks dependency constraints, not CUDA wheel installation, package imports, ABI compatibility or numerical inference. The actual setup selects Torch/torchaudio from the official CUDA 12.6 wheel index first; that installation remains manual. A successful environment freeze should supersede the candidate resolution after acceptance.
+`uv==0.9.17` successfully resolved `requirements/qwen.txt` for the Windows CPython 3.12 environment through PyPI; the candidate resolution has 89 packages and is saved under ignored `output/qwen-resolved.txt`. The resolver printed warnings about skipping incompatible historical distribution files; it exited zero. This checks dependency constraints, not CUDA wheel installation, package imports, ABI compatibility or numerical inference. The actual setup selects Torch/torchaudio from the official CUDA 12.6 wheel index first; that installation remains manual. A successful environment freeze should supersede the candidate resolution after acceptance.
 
 The actual Qwen 0.1.1 wheel was downloaded only for inspection; its SHA256 matches the PyPI value recorded in [UPSTREAM.md](UPSTREAM.md). The wheel's public wrapper signatures, SDPA support declaration and bundled Apache licence were inspected without installing/running it.
 
@@ -72,7 +72,7 @@ The GPU inventory command saw RTX 3070 Ti / 8192MiB / NVIDIA driver 621.47. No C
 | `.gitignore` | Extended local audio, embeddings, cache and environment protection |
 | `README.md` | Current milestone overview, commands and honest status |
 | `synth_qwen.py` | Standalone local Base cloning CLI |
-| `requirements-qwen.txt`, `requirements-checks.txt` | Separate direct runtime/check dependency pins |
+| `requirements/qwen.txt`, `requirements/checks.txt` | Separate direct runtime/check dependency pins |
 | `scripts/setup-qwen.ps1` | New isolated Windows Python 3.12 environment setup |
 | `scripts/evaluate-qwen.ps1`, `eval/prompts.json` | Sequential reproducible nine-prompt evaluation set |
 | `commands/audit_dataset.py` | Read-only dataset structure/audio/leakage audit |

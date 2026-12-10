@@ -13,7 +13,7 @@ Run date: **8 December 2026**. Local voice cloning now works on the owner's Wind
 | Initial VRAM inventory | `nvidia-smi`: 2426MiB used, 5592MiB free |
 | Later CUDA free-memory check | 6.94GiB free through `torch.cuda.mem_get_info`; different-time/API observation, not a reservation |
 | RAM | Windows CIM: three 8GiB modules, **24GiB installed / 23.93GiB usable**, rather than the supplied 32GB assumption; about 7GiB available during one check |
-| Dependencies | Installed environment passes `pip check`; all 89 package versions recorded in `constraints-qwen-win-py312.txt` and private `runtime-freeze.txt` |
+| Dependencies | Installed environment passes `pip check`; all 89 package versions recorded in `requirements/constraints-qwen-win-py312.txt` and private `runtime-freeze.txt` |
 
 The existing isolated `.venv-qwen3` was resumed. The legacy `.venv` and Coqui checkout remain untouched. A pip offline/no-index dry run accepts the frozen constraints against the installed environment; a fresh environment rebuild was not repeated.
 
@@ -99,4 +99,4 @@ For more recordings, keep the originals and supply a **new mono PCM WAV of 5–1
 - Public Git exposure and recommended remediation are reported **separately** in [GIT_VOICE_EXPOSURE.md](GIT_VOICE_EXPOSURE.md). History and repository visibility were not changed.
 - The repository's missing LICENSE and recording/text rights remain later commercial-distribution gates. This milestone adds no GUI, training, deployment, commits or pushes.
 
-Changed implementation files: `synth_qwen.py` (regular-file model download, BF16 selection, timings/memory and clearer CUDA errors), its tests, `constraints-qwen-win-py312.txt`, the setup/evaluation PowerShell scripts, runtime requirements comment and `.gitignore` (Audacity protection). README/setup/evaluation/architecture/upstream/validation/audit documentation now points to current acceptance; this record and the separate exposure report are new. The three already-modified dataset metadata files are **the owner's pre-existing edits**, not changes made by this task. Recordings, cache, runtime, logs and generated samples remain ignored/local.
+Changed implementation files: `synth_qwen.py` (regular-file model download, BF16 selection, timings/memory and clearer CUDA errors), its tests, `requirements/constraints-qwen-win-py312.txt`, the setup/evaluation PowerShell scripts, runtime requirements comment and `.gitignore` (Audacity protection). README/setup/evaluation/architecture/upstream/validation/audit documentation now points to current acceptance; this record and the separate exposure report are new. The three already-modified dataset metadata files are **the owner's pre-existing edits**, not changes made by this task. Recordings, cache, runtime, logs and generated samples remain ignored/local.

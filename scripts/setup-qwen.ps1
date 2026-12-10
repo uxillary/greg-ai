@@ -24,7 +24,7 @@ if ($EnvironmentOnly) { return }
 if ($LASTEXITCODE -ne 0) { throw "pip setup failed." }
 & $envPython -m pip install "torch==2.8.0" "torchaudio==2.8.0" --index-url https://download.pytorch.org/whl/cu126
 if ($LASTEXITCODE -ne 0) { throw "CUDA wheel installation failed. See docs/SETUP.md." }
-& $envPython -m pip install -r (Join-Path $repoRoot "requirements-qwen.txt") -c (Join-Path $repoRoot "constraints-qwen-win-py312.txt")
+& $envPython -m pip install -r (Join-Path $repoRoot "requirements/qwen.txt") -c (Join-Path $repoRoot "requirements/constraints-qwen-win-py312.txt")
 if ($LASTEXITCODE -ne 0) { throw "Qwen dependency installation failed." }
 & $envPython -m pip check
 if ($LASTEXITCODE -ne 0) { throw "Dependency check failed." }

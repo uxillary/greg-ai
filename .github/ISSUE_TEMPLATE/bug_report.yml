@@ -1,0 +1,19 @@
+name: Bug report
+description: Report a problem with Greg’s local tools or website.
+title: "bug: "
+body:
+  - type: markdown
+    attributes:
+      value: Keep recordings, private transcripts and full machine logs out of public reports. Use a synthetic example when possible.
+  - type: textarea
+    id: behaviour
+    attributes:
+      label: What happened?
+      description: Include what you expected and the steps or command that triggered the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment and evidence
+      description: OS, Python version, studio or Qwen environment, and a short redacted error excerpt. For the website, include browser and viewport size.

@@ -14,7 +14,7 @@ nvidia-smi
 # ./scripts/setup-qwen.ps1 -PythonExe 'C:/path/to/Python312/python.exe'
 ```
 
-The script checks Python version/architecture and refuses **any existing** `.venv-qwen3`. It installs matching PyTorch/torchaudio 2.8.0 CUDA 12.6 wheels first, then `requirements-qwen.txt` constrained by the observed `constraints-qwen-win-py312.txt` resolution, then `pip check`. `-EnvironmentOnly` creates the environment without installing runtime dependencies. It never changes the legacy environment, PATH or registry. Use the PowerShell execution policy permitted by your machine; no global execution-policy change is required by this project.
+The script checks Python version/architecture and refuses **any existing** `.venv-qwen3`. It installs matching PyTorch/torchaudio 2.8.0 CUDA 12.6 wheels first, then `requirements/qwen.txt` constrained by the observed `requirements/constraints-qwen-win-py312.txt` resolution, then `pip check`. `-EnvironmentOnly` creates the environment without installing runtime dependencies. It never changes the legacy environment, PATH or registry. Use the PowerShell execution policy permitted by your machine; no global execution-policy change is required by this project.
 
 For an environment already created with `-EnvironmentOnly`, or an interrupted installation, resume explicitly:
 
@@ -22,11 +22,11 @@ For an environment already created with `-EnvironmentOnly`, or an interrupted in
 ./.venv-qwen3/Scripts/python.exe --version
 ./.venv-qwen3/Scripts/python.exe -m pip install 'pip==25.3'
 ./.venv-qwen3/Scripts/python.exe -m pip install 'torch==2.8.0' 'torchaudio==2.8.0' --index-url https://download.pytorch.org/whl/cu126
-./.venv-qwen3/Scripts/python.exe -m pip install -r requirements-qwen.txt -c constraints-qwen-win-py312.txt
+./.venv-qwen3/Scripts/python.exe -m pip install -r requirements/qwen.txt -c requirements/constraints-qwen-win-py312.txt
 ./.venv-qwen3/Scripts/python.exe -m pip check
 ```
 
-The requirements select direct pins; `constraints-qwen-win-py312.txt` records the 89 installed package versions from GREGG-01A on Windows x64 / CPython 3.12.12. These are version constraints, not wheel hashes or a claim of latest versions. Qwen 0.1.1 pins Transformers 4.57.3 and Accelerate 1.12.0. Upstream also installs Gradio, SoX's Python wrapper, ONNX Runtime and other dependencies; this project runs no web app or demo. Do not install the old Coqui stack here. Record each successful resolution privately:
+The requirements select direct pins; `requirements/constraints-qwen-win-py312.txt` records the 89 installed package versions from GREGG-01A on Windows x64 / CPython 3.12.12. These are version constraints, not wheel hashes or a claim of latest versions. Qwen 0.1.1 pins Transformers 4.57.3 and Accelerate 1.12.0. Upstream also installs Gradio, SoX's Python wrapper, ONNX Runtime and other dependencies; this project runs no web app or demo. Do not install the old Coqui stack here. Record each successful resolution privately:
 
 ```powershell
 New-Item -ItemType Directory -Force output | Out-Null
@@ -77,6 +77,6 @@ No automatic reference normalisation, trimming, resampling-on-disk or transcript
 
 ## Original GREGG-01 bootstrap state
 
-An isolated **CPython 3.12.12** interpreter was downloaded through uv 0.9.17 into ignored `output/python/`, without registering it or changing PATH. The setup script was executed with that explicit interpreter and `-EnvironmentOnly`, creating `.venv-qwen3`. A separate `.venv-checks` contains only `requirements-checks.txt` and their resolved dependencies. Keep `output/python/` while these environments refer to that base interpreter. The uv utility and inspected Qwen wheel are under ignored `output/` too.
+An isolated **CPython 3.12.12** interpreter was downloaded through uv 0.9.17 into ignored `output/python/`, without registering it or changing PATH. The setup script was executed with that explicit interpreter and `-EnvironmentOnly`, creating `.venv-qwen3`. A separate `.venv-checks` contains only `requirements/checks.txt` and their resolved dependencies. Keep `output/python/` while these environments refer to that base interpreter. The uv utility and inspected Qwen wheel are under ignored `output/` too.
 
 At the original GREGG-01 audit, full dependencies/model/inference were unverified. **GREGG-01A subsequently completed installation, CUDA computation, checkpoint download and local BF16 inference.** See [GREGG-01A_RUNTIME.md](GREGG-01A_RUNTIME.md) for current measured results and the separate [historical exposure report](GIT_VOICE_EXPOSURE.md). The legacy environment remains untouched.

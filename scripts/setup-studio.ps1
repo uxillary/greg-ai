@@ -13,7 +13,7 @@ if ($LASTEXITCODE -ne 0) { throw "Pass -PythonExe with a 64-bit Python 3.12 inte
 if ($LASTEXITCODE -ne 0) { throw "Could not create the isolated environment." }
 if ($EnvironmentOnly) { return }
 $envPython = Join-Path $targetEnv "Scripts/python.exe"
-& $envPython -m pip install -r (Join-Path $repoRoot "requirements-studio.txt")
+& $envPython -m pip install -r (Join-Path $repoRoot "requirements/studio.txt")
 if ($LASTEXITCODE -ne 0) { throw "Installation failed. Resume using docs/RS01.md." }
 & $envPython -m pip check
 if ($LASTEXITCODE -ne 0) { throw "Dependency verification failed." }
