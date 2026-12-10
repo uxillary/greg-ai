@@ -1,5 +1,7 @@
 # Repository and dataset audit — 8 December 2026
 
+Historical paths below describe the checkout at audit time. See the [10 December repository path map](REPOSITORY.md) for their current locations.
+
 This preserves the initial **GREGG-01** audit before the owner's recordings were restored. See [GREGG-01A_RUNTIME.md](GREGG-01A_RUNTIME.md) for the later dataset/runtime state and [GIT_VOICE_EXPOSURE.md](GIT_VOICE_EXPOSURE.md) for the separate read-only historical exposure audit.
 
 Repository: `uxillary/greg-ai`, origin `https://github.com/uxillary/greg-ai.git`. Starting HEAD: `690dd92` (merge of prior audit work). The starting tracked tree was clean. No commits, pushes, history changes, deletions or releases were made. Original scripts/configs/metadata are unchanged. The original README is copied byte for byte to `LEGACY_README.md` before replacing the landing page.

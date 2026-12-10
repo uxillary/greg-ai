@@ -1,4 +1,6 @@
-# Gregg 2.0 architecture and roadmap
+# Greg architecture and roadmap
+
+The public project name is Greg; `gregg` package names and GREGG milestone IDs remain unchanged. See the [repository path map](REPOSITORY.md) for archived experiments and reorganised dependencies. The separate [project website](../website/README.md) is a static story page; it does not provide inference or access the local studio.
 
 ## Milestone 1: local inference
 

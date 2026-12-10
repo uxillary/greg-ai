@@ -1,0 +1,38 @@
+# Working on Greg
+
+Greg is a personal local voice project. Keep changes small, reproducible and grounded in recording or listening evidence. Use **Greg** in new public-facing copy and keep `gregg` for Python imports and existing commands.
+
+## Environments
+
+Run PowerShell commands from the repository root. Studio and synthesis dependencies stay separate; do not merge them into the old Coqui environment.
+
+```powershell
+# Lightweight CLI, benchmark and dataset checks
+py -3.12 -m venv .venv-checks
+./.venv-checks/Scripts/python.exe -m pip install -r requirements/checks.txt
+./.venv-checks/Scripts/python.exe -m unittest discover -s tests -v
+./.venv-checks/Scripts/python.exe -m ruff check synth_qwen.py commands/audit_dataset.py tests
+./.venv-checks/Scripts/python.exe scripts/check-repo.py
+
+# Studio checks, after scripts/setup-studio.ps1
+$env:QT_QPA_PLATFORM = "offscreen"
+./.venv-studio/Scripts/python.exe -m unittest discover -s tests/studio -v
+```
+
+Offscreen checks use synthetic inputs. Actual microphone behaviour, playback, visual usability and voice identity still require owner review. No model download or inference is needed for the lightweight tests.
+
+## Data and changes
+
+- Use temporary, synthetic audio in automated checks. Keep owner recordings, transcripts, database files, embeddings and reports under the ignored local folders.
+- Preserve original takes and prompt IDs. Review a proposed dataset split or wording change separately from a repository cleanup.
+- Keep `archive/` as historical evidence. Current tools must not import archived experiments.
+- Update affected guides when commands or paths change. Use [the docs index](docs/README.md) as the navigation entry point.
+- Check staged files before committing. Ignore rules do not remove previously committed data or prevent forced additions.
+
+## Issues and pull requests
+
+Describe the trigger, expected behaviour and observed result. Include the relevant command, Python/environment version and a short, redacted error excerpt. Keep personal recordings, full transcripts and machine-specific logs out of public reports.
+
+For a pull request, explain what changed and how it was verified. Distinguish automated results from pending hardware or listening checks. Website editing instructions are in [website/README.md](website/README.md).
+
+No project licence is currently declared. Do not add a licence, claim commercial readiness or redistribute third-party material without resolving the applicable rights.

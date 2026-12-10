@@ -1,0 +1,17 @@
+{
+  "name": "greg-ai",
+  "display_name": "Greg",
+  "description": "A Scottish voice, kept human. Local recording, a private voice library and experiments with Qwen3-TTS.",
+  "topics": [
+    "voice-ai",
+    "voice-cloning",
+    "text-to-speech",
+    "qwen3-tts",
+    "audio-recording",
+    "recording-studio",
+    "scottish-english",
+    "local-ai",
+    "python",
+    "pyside6"
+  ]
+}

@@ -1,0 +1,16 @@
+name: Project idea
+description: Suggest an improvement to the recording, voice or project experience.
+title: "idea: "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would this help you do?
+      description: Describe the situation and the improvement you would like to see.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Useful context
+      description: Add public references or synthetic examples. Keep private voice data out of the issue.

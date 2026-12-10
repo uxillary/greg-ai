@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#191c1b">
+  <meta name="description" content="A Scottish voice, kept human. The story of Greg: local recording, careful listening and an exploration of voice AI.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Greg — A voice, kept human.">
+  <meta property="og:description" content="Scottish roots. Local recording. An exploration of what makes a voice its own.">
+  <meta name="twitter:card" content="summary">
+  <title>Greg — A voice, kept human.</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="page-shell">
+    <header class="site-header">
+      <a class="wordmark" href="#" aria-label="Greg home">greg<span>.</span></a>
+      <nav aria-label="Main navigation">
+        <a href="#story">The story</a>
+        <a href="#process">The process</a>
+        <a class="repo-link" href="https://github.com/uxillary/greg-ai">On GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8 4 12l4 4m8-8 4 4-4 4m-3-11-2 14"/></svg></a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="small-rule"></span> An independent voice project</p>
+          <h1 id="hero-title">A voice,<br>kept <em>human.</em></h1>
+          <p class="hero-description">The accent. The pauses. The way a sentence lands. Greg is an exploration of a Scottish voice, and what it means to carry its character into AI.</p>
+          <a class="primary-link" href="#story">Meet the project</a>
+        </div>
+
+        <div class="signal-study">
+          <div class="study-heading"><span>GREG / VOICE STUDIES</span><span>LOCAL SESSIONS</span></div>
+          <div class="recorder" id="recorder">
+            <svg class="recorder-art" viewBox="0 0 560 460" role="img" aria-labelledby="recorder-title recorder-desc">
+              <title id="recorder-title">An illustrated reel-to-reel recorder</title>
+              <desc id="recorder-desc">Two warm copper reels above a voice waveform and analogue recording controls.</desc>
+              <defs>
+                <pattern id="speaker-grille" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#656c65"/></pattern>
+                <pattern id="case-lines" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 0h4" stroke="#fff" stroke-opacity=".025"/></pattern>
+              </defs>
+              <rect x="16" y="22" width="528" height="418" rx="17" fill="#101312" stroke="#4c534c"/>
+              <rect x="22" y="28" width="516" height="406" rx="12" fill="#262c28"/>
+              <rect x="22" y="28" width="516" height="406" rx="12" fill="url(#case-lines)"/>
+              <g fill="#151a16" stroke="#62685f"><circle cx="38" cy="44" r="3"/><circle cx="522" cy="44" r="3"/><circle cx="38" cy="418" r="3"/><circle cx="522" cy="418" r="3"/></g>
+              <path d="M159 191v45h242v-45" fill="none" stroke="#ab8464" stroke-width="3"/>
+              <path d="M155 191v52h250v-52" fill="none" stroke="#101411" stroke-width="5"/>
+              <g class="reel reel-left">
+                <circle cx="162" cy="144" r="94" fill="#b58259" stroke="#d5ad82" stroke-width="2"/>
+                <circle cx="162" cy="144" r="83" fill="none" stroke="#e1b78b" stroke-opacity=".45"/>
+                <circle cx="162" cy="144" r="64" fill="#3b352a" stroke="#72553b" stroke-width="18"/>
+                <g fill="#c9976c" stroke="#e1b78b" stroke-width="1.5">
+                  <path d="M147 123 133 67q29-10 57 0l-14 56z"/>
+                  <path d="m186 145 55 16q-5 31-25 47l-43-39z"/>
+                  <path d="m151 168-42 39q-24-21-28-48l55-16z"/>
+                </g>
+                <circle cx="162" cy="144" r="27" fill="#b58259" stroke="#e1b78b"/>
+                <circle cx="162" cy="144" r="10" fill="#222823" stroke="#d0ad86" stroke-width="3"/>
+              </g>
+              <g class="reel reel-right">
+                <circle cx="398" cy="144" r="94" fill="#b58259" stroke="#d5ad82" stroke-width="2"/>
+                <circle cx="398" cy="144" r="83" fill="none" stroke="#e1b78b" stroke-opacity=".45"/>
+                <circle cx="398" cy="144" r="64" fill="#3b352a" stroke="#72553b" stroke-width="18"/>
+                <g fill="#c9976c" stroke="#e1b78b" stroke-width="1.5">
+                  <path d="m383 123-14-56q29-10 57 0l-14 56z"/>
+                  <path d="m422 145 55 16q-5 31-25 47l-43-39z"/>
+                  <path d="m387 168-42 39q-24-21-28-48l55-16z"/>
+                </g>
+                <circle cx="398" cy="144" r="27" fill="#b58259" stroke="#e1b78b"/>
+                <circle cx="398" cy="144" r="10" fill="#222823" stroke="#d0ad86" stroke-width="3"/>
+              </g>
+              <rect x="244" y="219" width="72" height="34" rx="5" fill="#131813" stroke="#616958"/>
+              <path d="M252 229h56m-56 6h56m-56 6h56" stroke="#414b3e"/>
+              <rect x="52" y="276" width="456" height="72" rx="4" fill="#0f1713" stroke="#4c5849"/>
+              <path d="M64 312h432" stroke="#303b2b"/>
+              <g class="waveform" stroke="#d9c58a" stroke-width="3" stroke-linecap="round">
+                <path d="M72 309v6m9-9v12m9-9v6m9-3v0m9-8v16m9-22v28m9-33v38m9-25v12m9-33v54m9-46v38m9-32v26m9-18v10m9-15v20m9-32v44m9-46v48m9-36v24m9-18v12m9-9v6m9-7v8m9-16v26m9-37v48m9-43v38m9-28v18m9-31v44m9-36v28m9-19v10m9-13v16m9-24v32m9-26v20m9-15v10m9-20v30m9-37v44m9-39v34m9-22v10m9-9v8m9-13v18m9-25v32m9-28v24m9-15v6m9-5v4m9-3v2m9-5v8m9-10v12m9-9v6m9-3v0m9-2v4m9-2v0m9-2v4"/>
+              </g>
+              <rect x="52" y="371" width="118" height="34" rx="2" fill="url(#speaker-grille)"/>
+              <g stroke="#71796b" stroke-width="1.5"><circle cx="221" cy="388" r="17" fill="#121713"/><circle cx="276" cy="388" r="17" fill="#121713"/><path d="M221 376v7m55-7v7" stroke="#d5bf93"/></g>
+              <g fill="#485046" stroke="#71796b"><rect x="338" y="372" width="31" height="32" rx="3"/><rect x="374" y="372" width="31" height="32" rx="3"/><rect x="410" y="372" width="31" height="32" rx="3"/><rect x="446" y="372" width="45" height="32" rx="3" fill="#ba7756"/></g>
+              <path d="m350 382 9 6-9 6z" fill="#c9cebb"/><path d="M385 383h9v10h-9z" fill="#c9cebb"/><path d="M421 382v12m5-12v12" stroke="#c9cebb" stroke-width="2"/><circle cx="469" cy="388" r="6" fill="#3a211a"/>
+            </svg>
+          </div>
+          <div class="study-caption">
+            <span>Illustrated signal · no audio</span>
+            <button id="motion-toggle" type="button" aria-pressed="false" aria-controls="recorder" hidden><span class="motion-icon" aria-hidden="true"></span><span id="motion-label">Animate waveform</span></button>
+          </div>
+        </div>
+      </section>
+
+      <div class="project-notes" aria-label="Project principles"><span>Scottish roots.</span><span>Local by design.</span><span>A work in progress.</span></div>
+
+      <section id="story" class="story section-grid" aria-labelledby="story-title">
+        <div><p class="eyebrow">The story</p><h2 id="story-title">More than<br>just the <em>words.</em></h2></div>
+        <div class="story-copy"><p>A voice carries a little of where we’re from. The familiar vowels, the uneven rhythm, the small things that make it recognisable.</p><p>Greg began with a simple curiosity: could a local AI model keep those details? That question led back to the microphone. Record carefully. Listen closely. Give the voice a good place to start.</p></div>
+      </section>
+
+      <section id="process" class="process" aria-labelledby="process-title">
+        <div class="section-heading"><p class="eyebrow">The process</p><h2 id="process-title">From the room.<br>To the <em>model.</em></h2></div>
+        <div class="process-grid">
+          <article><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="15" y="4" width="10" height="22" rx="5"/><path d="M10 19v3a10 10 0 0 0 20 0v-3M20 32v5m-6 0h12"/></svg><h3>Record naturally.</h3><p>A guided desktop studio. A quiet room. Five hundred prompts, spoken in the voice that comes naturally.</p></article>
+          <article><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 17v6m6-12v18m6-23v28m7-21v14m6-18v22m7-14v6"/></svg><h3>Keep the character.</h3><p>Original takes stay private and local. Calibration, listen-back and gentle quality guidance help each session.</p></article>
+          <article><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="10" y="10" width="20" height="20" rx="3"/><path d="M16 3v7m8-7v7m-8 20v7m8-7v7M3 16h7m-7 8h7m20-8h7m-7 8h7M16 16h8v8h-8z"/></svg><h3>Explore with care.</h3><p>Qwen3-TTS experiments compare references and models. The real test is listening for a familiar voice.</p></article>
+        </div>
+      </section>
+
+      <section class="next-chapter section-grid" aria-labelledby="chapter-title">
+        <div><p class="eyebrow">The next chapter</p><h2 id="chapter-title">Finding the<br><em>familiar.</em></h2></div>
+        <div class="chapter-copy"><p>The studio is built. Local synthesis works. Now comes the patient part: better recordings, closer listening, and improving the accent and pronunciation.</p><p class="quiet">An ongoing personal experiment. Voice quality is still being evaluated; fine-tuning is a future step.</p><a class="text-link" href="https://github.com/uxillary/greg-ai">Follow the work on GitHub</a></div>
+      </section>
+    </main>
+
+    <footer><a class="wordmark" href="#" aria-label="Back to Greg home">greg<span>.</span></a><p>Recorded with intention. Explored with curiosity.</p><a href="https://github.com/uxillary/greg-ai/tree/main/docs">Project notes</a></footer>
+  </div>
+</body>
+</html>

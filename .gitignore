@@ -13,9 +13,8 @@ ENV/
 venv/
 VENV/
 
-# ignore gitignore (whitelist)
-!.venv\Lib\site-packages\TTS\bin\train_tts.py
-!.venv\Lib\site-packages\TTS\bin\__init__.py
+# Other isolated local environments
+.venv*/
 
 # Jupyter Notebook checkpoints
 .ipynb_checkpoints
@@ -111,3 +110,9 @@ models/
 *.aup3
 *.aup3-*
 *.au
+
+# Static website build and Sites checkout state
+website/dist/
+.sites-checkout/
+.sites-checkout-*/
+.sites-runtime/
