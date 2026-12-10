@@ -1,6 +1,6 @@
 # Greg website
 
-A small project story with a recording-studio visual language: charcoal, copper, serif typography and an original SVG reel-to-reel illustration. It uses plain HTML, CSS and a small optional animation control. There are no external fonts, third-party scripts, analytics, audio samples or build dependencies.
+A minimal voice-project page: black carbon-fibre texture, oversized metallic type and a cold monochrome signal. The copy is intentionally brief, with project details linked from the footer. It uses plain HTML, CSS and a small optional animation control. There are no external fonts, third-party scripts, analytics, audio samples or build dependencies.
 
 ## Preview
 
@@ -14,10 +14,11 @@ Open `http://127.0.0.1:8000`. The page also works by opening `index.html` direct
 
 ## Edit and check
 
-- `index.html`: story, navigation, social metadata and recorder illustration.
+- `index.html`: short project copy, navigation, social metadata and signal illustration.
 - `styles.css`: visual design and responsive layouts.
 - `script.js`: opt-in illustration animation; it does not play or record audio.
 - `favicon.svg`: matching project mark.
+- `carbon.svg`: original repeating carbon-weave texture.
 
 ```powershell
 node --check website/script.js
@@ -25,10 +26,10 @@ node --check website/script.js
 node website/build.mjs
 ```
 
-The build copies only the four public assets into ignored `website/dist/`. Keep recordings, transcripts and studio data out of this folder.
+The build copies only the five public assets into ignored `website/dist/`. Keep recordings, transcripts and studio data out of this folder.
 
 ## Hosting
 
 The static output can be hosted at a domain root or a subpath. Assets use relative URLs. The Sites identity and `dist` output are recorded in `.openai/hosting.json`; source publication is handled from a separate ignored checkout so Greg’s repository history and private data are not included.
 
-For GitHub Pages, use the manual **Publish project website** workflow after these changes are committed to the default branch. In the repository’s Pages settings, select **GitHub Actions** as the source. The workflow publishes only the four static assets. Its public URL is `https://uxillary.github.io/greg-ai/` once a deployment succeeds; the workflow does not deploy on every code change. See [GitHub’s workflow documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) for the supported Pages actions and permissions.
+For GitHub Pages, use the manual **Publish project website** workflow after these changes are committed to the default branch. In the repository’s Pages settings, select **GitHub Actions** as the source. The workflow publishes only the five static assets. Its public URL is `https://uxillary.github.io/greg-ai/` once a deployment succeeds; the workflow does not deploy on every code change. See [GitHub’s workflow documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) for the supported Pages actions and permissions.

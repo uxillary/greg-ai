@@ -1,5 +1,7 @@
 # Studio collection → GREGG-03 reference optimisation
 
+**Execution update, 10 December 2026:** the owner explicitly authorised early synthesis using the current collection, overriding the former advisory 30-recording/pending-score prerequisite for this bounded experiment. See [GREGG-03 execution and playback](GREGG-03.md). The text below records the earlier planning milestone; it does not restrict the newly authorised early screen. Training remains unauthorised.
+
 Planning and lightweight integration, 9 December 2026. **No synthesis, training, model download or model selection is authorised by preparing these files.** The existing 28 GREGG-02 samples, seven conditions, private answer key and scoring sheet remain unchanged. Their technical success, including four 1.7B runs on the RTX 3070 Ti, does not establish a quality winner. Owner blind scores are still pending.
 
 ## Collection checkpoints

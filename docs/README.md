@@ -12,6 +12,7 @@ Greg explores a Scottish voice through local recording and local AI. Start with 
 | Understand recording quality and trimming | [Quality methodology](RS02.md) |
 | Understand the 500 recording prompts | [Prompt library](PROMPT_LIBRARY.md) |
 | Compare voices and references | [Benchmark workflow](GREGG-02.md) and [evaluation procedure](EVALUATION.md) |
+| Listen to the early reference experiment | [GREGG-03 playback and methods](GREGG-03.md) |
 | Read the full current workflow notes | [Detailed workflows and status](WORKFLOWS.md) |
 
 ## Understand the project

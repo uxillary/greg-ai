@@ -54,7 +54,7 @@ def run_plan(plan_path, output, stage):
     return 0
 
 
-def blind(results, destination, key_path):
+def blind(results, destination, key_path, case_ids=None):
     """Re-encode PCM into anonymous WAVs so file metadata cannot reveal the case."""
     import soundfile as sf
     roots = [Path(p) for p in results] if isinstance(results, (list, tuple)) else [Path(results)]
@@ -64,15 +64,20 @@ def blind(results, destination, key_path):
     if key_path.exists() or destination.exists():
         raise ValueError("Blind destination/key must be new.")
     cases = []
+    selected = set(case_ids) if case_ids is not None else None
     for root in roots:
         plan = read_json(root / "plan.json")
         for case in plan["cases"]:
+            if selected is not None and case["id"] not in selected:
+                continue
             path = root / safe_id(case["id"]) / "result.json"
             if path.exists() and read_json(path)["status"] == "complete":
                 result = read_json(path)
                 if digest(path.parent / "audio.wav") != result["metrics"]["audio_sha256"]:
                     raise ValueError(f"Completed audio changed in {path.parent}.")
                 cases.append((root, case))
+    if selected is not None and selected != {case["id"] for _, case in cases}:
+        raise ValueError("Every requested blind case must have a complete, hash-valid result.")
     if not cases:
         raise ValueError("No completed cases to blind.")
     random.SystemRandom().shuffle(cases)
@@ -125,6 +130,7 @@ def main():
     pack.add_argument("--results", required=True, type=Path, nargs="+")
     pack.add_argument("--output", required=True, type=Path)
     pack.add_argument("--key", required=True, type=Path)
+    pack.add_argument("--case-ids", nargs="+", help="Optional exact subset, including historical controls")
     add = commands.add_parser("reference-add")
     add.add_argument("--library", type=Path, default=Path("private/reference-library"))
     add.add_argument("--id", required=True)
@@ -143,7 +149,7 @@ def main():
     if args.command == "run":
         return run_plan(args.plan, args.output, args.stage)
     if args.command == "blind":
-        blind(args.results, args.output, args.key)
+        blind(args.results, args.output, args.key, args.case_ids)
     elif args.command == "reference-add":
         ReferenceLibrary(args.library).add(args.id, args.wav,
                                          args.transcript_file.read_text(encoding="utf-8-sig"), args.style)
