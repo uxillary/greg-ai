@@ -4,13 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#08090b">
-  <meta name="description" content="Greg. A Scottish voice project. Local recording and AI voice experiments.">
+  <meta name="description" content="A Scottish voice project. A local recording studio, original voice recordings and controlled experiments with Qwen3-TTS.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="GREG — Voice project">
   <meta property="og:description" content="Recording. Voice. AI. A Scottish voice project, built locally.">
   <meta name="twitter:card" content="summary">
   <title>GREG — Voice project</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/SpaceGrotesk.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script src="script.js" defer></script>
 </head>
@@ -18,7 +19,7 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="page-shell">
     <header class="site-header">
-      <a class="brand" href="#" aria-label="Greg home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M25 7H8v18h17V15H15"/><path d="M13 7v8m6 10v-5"/></svg><span>GREG</span></a>
+      <a class="brand" href="#" aria-label="Greg home"><img src="wordmark.svg" width="104" height="26" alt="Greg"></a>
       <span class="header-note">VOICE PROJECT</span>
       <a class="source-link" href="https://github.com/uxillary/greg-ai">GitHub <span aria-hidden="true">[ + ]</span></a>
     </header>
@@ -29,7 +30,7 @@
         <div class="visual-stage">
           <div class="carbon-surface" aria-hidden="true"></div>
           <div class="edge-light" aria-hidden="true"></div>
-          <h1 id="hero-title">GREG</h1>
+          <h1 id="hero-title"><img src="wordmark.svg" width="1040" height="260" alt="GREG"></h1>
           <div class="signal" id="signal" aria-hidden="true">
             <svg viewBox="0 0 1200 200" preserveAspectRatio="none">
               <defs><linearGradient id="signal-fade"><stop stop-color="#b6d7e9" stop-opacity="0"/><stop offset=".15" stop-color="#b6d7e9" stop-opacity=".4"/><stop offset=".5" stop-color="#e5f5ff"/><stop offset=".85" stop-color="#b6d7e9" stop-opacity=".4"/><stop offset="1" stop-color="#b6d7e9" stop-opacity="0"/></linearGradient></defs>
@@ -42,9 +43,17 @@
           <div class="stage-graduations" aria-hidden="true"><span>−</span><span>−</span><span>+</span><span>−</span><span>−</span></div>
         </div>
         <div class="hero-bottom">
-          <p class="project-line">A Scottish voice.<br><span>Local AI experiments.</span></p>
+          <div class="project-intro">
+            <h2>A Scottish voice project.</h2>
+            <p>A local recording studio and experiments with voice AI. Built around original recordings, with a focus on accent, rhythm and pronunciation.</p>
+          </div>
           <button id="motion-toggle" type="button" aria-pressed="false" aria-controls="signal" hidden><span class="motion-glyph" aria-hidden="true"></span><span id="motion-label">Motion off</span></button>
         </div>
+        <dl class="project-context" aria-label="About the project">
+          <div><dt>RECORD</dt><dd>500 prompts. Guided sessions.<br>Unprocessed original takes.</dd></div>
+          <div><dt>EXPLORE</dt><dd>Local Qwen3-TTS models.<br>Controlled voice comparisons.</dd></div>
+          <div><dt>REFINE</dt><dd>Listen for identity and accent.<br>Fine-tuning is a future step.</dd></div>
+        </dl>
       </section>
     </main>
 
