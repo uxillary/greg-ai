@@ -50,3 +50,17 @@ The benchmark experiment order is reference ICL versus speaker-only, reference s
 | 4: later product decisions | Consider packaging or a small local interface only after the above; consider training only with clear evidence zero-shot cannot meet the target | Separate approved scope and acceptance criteria |
 
 Commercial viability is a goal, not an inference from a permissive model licence. This milestone does not deploy, promise real-time generation, validate expression control, publish recordings or release a model. Future deployment must evaluate consent, distribution and data handling in its actual context. Retain the legacy work as provenance; avoid importing its old environment/config requirements into Qwen.
+
+## Future goal: audiobook narration
+
+Added 14 December 2026. Develop Greg into a narrator that carries the owner's Scottish voice, accent and character through sustained audiobook listening. The first milestone is **one polished sample chapter, targeting 10–15 minutes**, before considering a full book. This is planned future work; current voice-quality evaluation remains the immediate priority.
+
+| Step | Deliverable | Acceptance |
+| --- | --- | --- |
+| Choose the chapter | An owner-selected original, public-domain or otherwise authorised text, with names and pronunciation notes | Source-text rights confirmed and the owner approves the passage and intended delivery |
+| Produce the sample | Locally generated passages assembled into one chapter WAV, with corrections to individual passages where needed | Complete text without unintended omissions, repetitions or generation artifacts; consistent voice, accent, pronunciation, pacing, pauses and listening level across joins |
+| Review and polish | A private chapter WAV, matching narration script and brief notes on remaining issues and generation settings | The owner listens to the whole chapter and accepts voice identity, natural delivery and sustained listening quality before expanding to a full book |
+
+Keep source text, voice references, generated passages and review material under ignored `private/` or `output/` paths. Preserve originals and version corrections. Technical export checks support the owner's listening assessment; they do not establish narration quality. Fine-tuning is a separate decision if listening evidence justifies it.
+
+Amazon/Audible distribution is a later ambition, conditional on an accepted sample, applicable model/code/text/voice rights and a permitted publishing route. Recheck [KDP Virtual Voice options](https://kdp.amazon.com/en_US/help/topic/GFAQU3LUEHCRB8KD) and [ACX narration requirements](https://www.acx.com/help/article/what-are-the-acx-audio-submission-requirements) before committing to distribution; compatibility with third-party Greg narration is not established. Planning this goal does not start synthesis, training or publication.

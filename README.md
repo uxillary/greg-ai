@@ -12,6 +12,7 @@ A personal exploration of recording, Scottish speech and local voice AI. Greg br
 - **Explore:** local Qwen3-TTS synthesis and controlled reference/model comparisons.
 - **Compare references:** the [GREGG-03 early experiment](docs/GREGG-03.md) provides a private listening package using historical and newly recorded material.
 - **Listen:** voice identity, Scottish accent and pronunciation still need improvement. Owner listening acceptance is pending; fine-tuning is future work.
+- **Future goal:** audiobook narration in the owner's Scottish voice, starting with a [polished sample chapter](docs/ARCHITECTURE.md#future-goal-audiobook-narration).
 
 Greg is a work in progress. The website tells the story; the Python tools run locally. The Python package and historical milestone names retain `gregg` for compatibility.
 
