@@ -1,0 +1,3 @@
+-r studio.txt
+pyinstaller==6.22.3
+uv==0.9.17

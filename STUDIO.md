@@ -1,6 +1,8 @@
 # <img src="website/favicon.svg" alt="" width="36" height="36" align="absmiddle"> Greg Recording Studio · Windows preview
 
-Record a script in short takes or work through 500 reading prompts. Studio saves mono 24-bit WAV originals on your computer. You need a microphone and **64-bit Python 3.12**. Recording works without a GPU, an AI model or an account.
+**Using Greg.exe?** Follow the [Windows setup guide](https://uxillary.github.io/greg-ai/setup.html). The installation commands below are for the standalone recorder’s source code.
+
+Record a script in short takes or work through 500 reading prompts. Studio saves mono 24-bit WAV originals on your computer. The source version needs a microphone and **64-bit Python 3.12**. Recording works without a GPU, an AI model or an account.
 
 ## Install once
 

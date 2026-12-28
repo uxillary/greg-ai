@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08090b">
+  <title>Set up Greg on Windows | Record + Speak</title>
+  <meta name="description" content="Open Greg.exe, record your first take and set up optional local text-to-speech from inside Greg.">
+  <link rel="canonical" href="https://uxillary.github.io/greg-ai/setup.html">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header>
+      <a class="brand" href="./"><img src="favicon.svg" width="36" height="36" alt="Greg"> Record + Speak</a>
+      <a href="./">← Overview</a>
+    </header>
+    <main class="guide">
+      <h1>Set up Greg on Windows.</h1>
+      <section class="features" aria-label="First steps">
+        <article>
+          <h2><span class="step">01</span> Open Greg</h2>
+          <p>Save <a href="https://github.com/uxillary/greg-ai/releases/download/greg-v0.1.0-preview.3/Greg.exe">Greg.exe</a> on your Windows x64 PC. Double-click the file to open it. Greg includes everything you need to record.</p>
+          <p>This preview is unsigned. Windows may show an unknown publisher warning. If the download source is unfamiliar, stop and check the <a href="https://github.com/uxillary/greg-ai/releases/tag/greg-v0.1.0-preview.3">official release</a>.</p>
+        </article>
+        <article>
+          <h2><span class="step">02</span> Record a take</h2>
+          <p>Choose your microphone in <strong>Settings</strong>. Open <strong>Record</strong>, choose <strong>Calibrate</strong> and follow the prompts.</p>
+          <p>Press <kbd>Space</kbd> to start and stop. Listen with <kbd>Ctrl + P</kbd>. Check the words match your recording, then press <kbd>Ctrl + Enter</kbd> to keep it.</p>
+        </article>
+        <article>
+          <h2><span class="step">03</span> Speak · Optional</h2>
+          <p>Speech requires an NVIDIA GPU with CUDA and BF16 support. Choose <strong>Speak → Set up Speak</strong> to download several GB of software and a 2.5 GB model.</p>
+          <p>In <strong>Voice library</strong>, select an accepted 1–30 second take and choose <strong>Use in Speak</strong>. Type a line, choose <strong>Generate speech</strong>, then listen and save the WAV.</p>
+        </article>
+      </section>
+      <details>
+        <summary>Where are my recordings and generated clips?</summary>
+        <p>Paste <code>%LOCALAPPDATA%\Greg\output</code> into File Explorer. Recordings and transcripts are in <code>combined-preview\private\studio</code>. Generated clips are in <code>speech</code>.</p>
+        <p>Close Greg before backing up these folders. The EXE has its own library. Keep any previous source installation and its recordings until you have a backup.</p>
+      </details>
+      <details>
+        <summary>What if Speak setup stops?</summary>
+        <p>Check your internet connection, free disk space and NVIDIA drivers. Open Speak and retry setup. If the model is already installed, choose <strong>Repair Speak</strong>. See <code>%LOCALAPPDATA%\Greg\speak-setup.log</code> for details. Recording works without Speak.</p>
+      </details>
+    </main>
+    <footer><p>Only use voices and text you have permission to use.</p><a href="./">Back to Greg</a></footer>
+  </div>
+</body>
+</html>

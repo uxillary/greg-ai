@@ -1,6 +1,7 @@
 """A small desktop speech window; inference stays in an isolated QProcess."""
 import json
 from pathlib import Path
+import sys
 import time
 
 import numpy as np
@@ -247,8 +248,14 @@ class SpeechWindow(QMainWindow):
         self.player.stop()
         self.cancelled = False
         process = QProcess(self)
-        process.setWorkingDirectory(str(self.root))
+        frozen = getattr(sys, "frozen", False)
+        process.setWorkingDirectory(str(Path(sys._MEIPASS) / "worker" if frozen else self.root))
         env = QProcessEnvironment.systemEnvironment()
+        if frozen:
+            for key in ("PYTHONHOME", "PYTHONPATH", "PYTHONSAFEPATH"):
+                env.remove(key)
+            env.insert("PYTHONNOUSERSITE", "1")
+            env.insert("PYTHONDONTWRITEBYTECODE", "1")
         for key, value in {"HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1",
                            "HF_HUB_DISABLE_TELEMETRY": "1", "PYTHONUTF8": "1", "PYTHONUNBUFFERED": "1"}.items():
             env.insert(key, value)
@@ -266,7 +273,8 @@ class SpeechWindow(QMainWindow):
 
     def process_error(self, error):
         if error == QProcess.ProcessError.FailedToStart:
-            self.finish("Could not start the speech runtime. Check .venv-qwen3 and docs/SETUP.md.")
+            self.finish("Could not start Speak. Use Set up Speak to repair it." if getattr(sys, "frozen", False)
+                        else "Could not start the speech runtime. Check .venv-qwen3 and docs/SETUP.md.")
 
     def tick(self):
         elapsed = int(time.monotonic() - self.started)

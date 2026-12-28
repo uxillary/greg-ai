@@ -19,6 +19,7 @@ from gregg.studio.widgets import button, icon, label
 PREVIEW = ROOT / "output" / "combined-preview"
 LIBRARY_COPY = ROOT / "private" / "combined-preview"
 SPEAK = 5
+STANDALONE = getattr(sys, "frozen", False)
 WAVE = QIcon(str(Path(__file__).with_name("speak.svg")))
 
 THEME = """
@@ -83,6 +84,10 @@ class SpeakPage(SpeechWindow):
         top.addWidget(label("LOCAL MODEL", "eyebrow"))
         top.addSpacing(8)
         top.addWidget(self.model)
+        if STANDALONE:
+            from preview.speech_setup import SpeechSetup
+            self.setup = SpeechSetup(self)
+            top.addWidget(self.setup)
         box.addLayout(top)
 
         source = QFrame()
@@ -159,7 +164,9 @@ class SpeakPage(SpeechWindow):
         if not ready:
             self.reference_note.setText("Record and accept a 1–30 second take in this preview.")
             self.reference_note.setToolTip("")
-        if warnings:
+        if STANDALONE and not self.models:
+            self.status.setText("Set up Speak to generate speech locally. Recording is ready to use.")
+        elif warnings:
             self.status.setText(" ".join(warnings))
         elif not self.models:
             self.status.setText("No local model installed.")
@@ -183,7 +190,7 @@ class Combined(StudioWindow):
     def __init__(self, store, preview):
         super().__init__(store, load_prompts(), store.recover())
         with_copy = preview == LIBRARY_COPY
-        self.setWindowTitle("Greg · Library preview" if with_copy else "Greg · Local preview")
+        self.setWindowTitle("Greg" if STANDALONE else "Greg · Library preview" if with_copy else "Greg · Local preview")
         self.setStyleSheet(STYLE + THEME)
         self.sidebar.setFixedWidth(200)
         self.speech = SpeakPage(self, preview)
@@ -220,7 +227,7 @@ class Combined(StudioWindow):
         area = self.screen().availableGeometry()
         self.resize(min(1150, area.width() - 40), min(820, area.height() - 70))
         self.move(area.center() - self.rect().center())
-        self.switch_page(SPEAK)
+        self.switch_page(0 if STANDALONE and not self.speech.models else SPEAK)
 
     def library_selection(self):
         super().library_selection()

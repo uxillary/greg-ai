@@ -44,21 +44,8 @@ def check():
                     or path.relative_to(ROOT).parts[:1] in {("private",), ("output",), ("dataset",)}):
                 errors.append(f"{file.relative_to(ROOT)}: missing local link {target}")
 
-    page = WebsiteLinks()
-    page.feed((WEBSITE / "index.html").read_text(encoding="utf-8"))
-    for target in page.links:
-        parsed = urlsplit(target)
-        if parsed.scheme or parsed.netloc:
-            continue
-        if not parsed.path:
-            if parsed.fragment and parsed.fragment not in page.ids:
-                errors.append(f"website/index.html: missing anchor {target}")
-            continue
-        # The ZIP, checksum and setup guide are assembled by the Pages build.
-        base = WEBSITE / "dist" if parsed.path.endswith((".zip", ".zip.sha256", "Greg-Setup.txt")) else WEBSITE
-        path = (base / unquote(parsed.path)).resolve()
-        if not path.is_relative_to(base) or not path.is_file():
-            errors.append(f"website/index.html: missing public asset {target}")
+    for name in ("index.html", "setup.html"):
+        check_page(name, errors)
 
     metadata = json.loads((ROOT / ".github/repository.json").read_text(encoding="utf-8"))
     topics = metadata.get("topics", [])
@@ -77,6 +64,25 @@ def check():
         return 1
     print(f"Repository checks passed: {len(documents) - 1} documents, website assets/anchors and metadata.")
     return 0
+
+
+def check_page(name, errors):
+    page = WebsiteLinks()
+    page.feed((WEBSITE / name).read_text(encoding="utf-8"))
+    for target in page.links:
+        parsed = urlsplit(target)
+        if parsed.scheme or parsed.netloc:
+            continue
+        if not parsed.path:
+            if parsed.fragment and parsed.fragment not in page.ids:
+                errors.append(f"website/{name}: missing anchor {target}")
+            continue
+        base = WEBSITE / "dist"
+        path = (base / unquote(parsed.path)).resolve()
+        if parsed.path.endswith("/"):
+            path = path / "index.html"
+        if not path.is_relative_to(base) or not path.is_file():
+            errors.append(f"website/{name}: missing public asset {target}")
 
 
 if __name__ == "__main__":

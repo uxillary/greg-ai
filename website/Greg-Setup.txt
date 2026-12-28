@@ -1,0 +1,18 @@
+Greg  |  Windows x64  |  0.1.0-preview.3
+
+Save Greg.exe and double-click it. No Python installation or PowerShell
+commands are needed. This preview is unsigned. Check the download source
+if Windows shows an unknown publisher warning.
+
+1. Choose your microphone in Settings. Open Record and select Calibrate.
+2. Press Space to start and stop, Ctrl+P to listen and Ctrl+Enter to keep.
+3. Optional: in Speak, choose Set up Speak. This downloads several GB of
+   software and a 2.5 GB model. An NVIDIA GPU with CUDA and BF16 support
+   is required for speech generation. Recording works without it.
+4. In Voice library, select an accepted 1-30 second take and choose Use in
+   Speak. Type a short line, select Generate speech, listen and save the WAV.
+
+Back up %LOCALAPPDATA%\Greg\output with Greg closed. The EXE uses its own
+library and does not import previous source installations.
+
+https://uxillary.github.io/greg-ai/setup.html

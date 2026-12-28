@@ -1,6 +1,6 @@
 # Greg on GitHub Pages
 
-Get Greg downloads the combined Windows source ZIP directly from Pages. [Greg-Setup.txt](../Greg-Setup.txt) covers first launch and the optional speech runtime and model. The [original story on ChatGPT Sites](https://greg-voice-project.admjski.chatgpt.site/) stays separate. The website uses no microphone, audio, analytics, cookies or external scripts.
+Get Greg.exe links to the standalone Windows x64 release on GitHub. The [setup page](setup.html) and [plain-text guide](Greg-Setup.txt) cover first launch and optional Speak setup. The [original story on ChatGPT Sites](https://greg-voice-project.admjski.chatgpt.site/) stays separate. The website uses no microphone, audio, analytics, cookies or external scripts.
 
 ## Preview
 
@@ -16,7 +16,7 @@ Open [the local preview](http://127.0.0.1:8000/). Motion is optional and starts 
 
 ## Publish
 
-The build runs `scripts/package-studio.py --combined` and copies the ZIP, SHA-256 checksum and setup guide into `website/dist/`. Review the ZIP and launch an extracted copy before publication. The manual **Publish project website** workflow builds from main and uploads only the allowlisted files in `website/dist/`. Check the download and checksum on the [Pages site](https://uxillary.github.io/greg-ai/) after deployment.
+Build and check the [standalone EXE](../CONTRIBUTING.md#standalone-windows-build). Upload Greg.exe and Greg.exe.sha256 to the matching GitHub release before deploying Pages. The manual **Publish project website** workflow uploads only the allowlisted static files in `website/dist/`. Check the download and checksum on the [Pages site](https://uxillary.github.io/greg-ai/) after deployment.
 
 Keep the release version, Open Graph image, JSON-LD and README in sync. `social.png` is a 1200 × 630 capture of the page. The [Space Grotesk](https://github.com/google/fonts/tree/main/ofl/spacegrotesk) font is self-hosted with its [SIL Open Font License](fonts/OFL.txt).
 

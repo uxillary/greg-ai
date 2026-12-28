@@ -1,6 +1,8 @@
 # <img src="../website/favicon.svg" alt="" width="36" height="36" align="absmiddle"> Greg Speak
 
-For **Record + Speak in one window**, open `Greg.cmd` and follow [the combined ZIP setup guide](../Greg-Setup.txt). Accept a short take in that window’s own library and choose **Use in Speak**. The combined ZIP includes the speech worker. Install the Qwen runtime and model separately.
+Open **Greg.exe** and choose **Speak → Set up Speak**. The [Windows guide](https://uxillary.github.io/greg-ai/setup.html) covers the optional downloads and GPU requirements. Accept a short take in Greg’s own library and choose **Use in Speak**. Type a line, choose **Generate speech**, listen and select **Save WAV**.
+
+The EXE keeps generated clips in `%LOCALAPPDATA%\Greg\output\speech`. For a source checkout, use [the combined source instructions](../Greg-Setup.txt).
 
 ## Standalone speech window
 

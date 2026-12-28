@@ -70,6 +70,14 @@ h2 { font-size: .87rem; font-weight: 500; text-transform: uppercase; color: #a8e
 .step::before { content: "[ " / ""; color: var(--muted); }
 .step::after { content: " ]" / ""; color: var(--muted); }
 article p { font-size: .95rem; margin-top: 10px; }
+.guide h1 { margin: clamp(36px, 5vw, 76px) 0; }
+.guide .features { margin-bottom: 16px; }
+.guide strong, .guide kbd, .guide code { color: var(--text); }
+.guide kbd, .guide code { font: inherit; overflow-wrap: anywhere; }
+.guide a { color: var(--signal); text-decoration: underline; text-underline-offset: 3px; }
+.guide details { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.guide summary { cursor: pointer; font-weight: 500; }
+.guide details p { max-width: 78ch; line-height: 1.65; color: var(--muted); margin-top: 12px; }
 footer { flex-wrap: wrap; gap: 12px 26px; padding: 18px 0; font-size: .85rem; }
 footer p { margin-right: auto; }
 footer a { color: var(--text); }

@@ -1,5 +1,9 @@
 Greg  |  Record + Speak  |  Windows source preview 0.1.0-preview.2
 
+Using Greg.exe? Double-click it to record. For optional text-to-speech,
+choose Speak > Set up Speak. See https://uxillary.github.io/greg-ai/setup.html
+The commands below apply only to the source version.
+
 GET STARTED
 
 1. Install 64-bit Python 3.12 with the Windows Python launcher.

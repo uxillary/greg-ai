@@ -3,9 +3,11 @@ from dataclasses import dataclass
 from contextlib import closing
 from datetime import datetime
 import json
+import os
 from pathlib import Path
 import shutil
 import sqlite3
+import sys
 import uuid
 
 import soundfile as sf
@@ -13,7 +15,9 @@ import soundfile as sf
 from gregg.references import ReferenceLibrary, digest
 from synth_qwen import MODEL_ID, MODEL_REVISION
 
-ROOT = Path(__file__).resolve().parents[2]
+# A one-file build unpacks its code into a temporary directory on each run.
+ROOT = (Path(os.environ["LOCALAPPDATA"]) / "Greg" if getattr(sys, "frozen", False)
+        else Path(__file__).resolve().parents[2])
 
 
 @dataclass(frozen=True)

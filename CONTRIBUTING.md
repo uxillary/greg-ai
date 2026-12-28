@@ -30,6 +30,22 @@ Offscreen checks use synthetic inputs. Actual microphone behaviour, playback, vi
 
 Run `python scripts/package-studio.py --combined` for Record and Speak together. Omit `--combined` for the standalone recorder. The script writes a ZIP and SHA-256 checksum to `output/releases/` using an explicit file list. Check the list and launch the extracted copy with an empty library before release. Never distribute a working installation.
 
+## Standalone Windows build
+
+Use a clean 64-bit Windows Python 3.12 environment for packaging. These commands are for maintainers. People running the resulting app only need to open `dist/Greg.exe`.
+
+```powershell
+py -3.12 -m venv build/windows-env
+& .\build\windows-env\Scripts\python.exe -m pip install -r requirements/windows-build.txt
+& .\build\windows-env\Scripts\python.exe scripts/build-windows.py
+$check = Start-Process -FilePath .\dist\Greg.exe -ArgumentList '--smoke-test' -WindowStyle Hidden -PassThru -Wait
+if ($check.ExitCode -ne 0) { throw 'Standalone smoke test failed' }
+```
+
+The smoke test opens all six screens with a temporary library and no capture. The normal EXE stores recordings under `%LOCALAPPDATA%\Greg\output\combined-preview\private\studio` and generated clips under `%LOCALAPPDATA%\Greg\output\speech`. The source checkout has its own library.
+
+**Speak → Set up Speak** offers to download the private runtime, CUDA libraries and pinned Qwen3-TTS 0.6B model. This requires an internet connection, several GB of free space and a compatible NVIDIA GPU. A failed setup can be retried. Check `%LOCALAPPDATA%\Greg\speak-setup.log` for details. The unsigned EXE and checksum are release assets. Pages links directly to that version.
+
 ## Data and changes
 
 - Use temporary, synthetic audio in automated checks. Keep owner recordings, transcripts, database files, embeddings and reports under the ignored local folders.

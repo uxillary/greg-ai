@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#08090b">
   <title>Greg | Recording Studio &amp; Text-to-Speech for Windows</title>
-  <meta name="description" content="Greg combines a recording studio and local text-to-speech in one Windows app. Record a voiceover, use a take as a voice reference and save new lines as WAV files.">
+  <meta name="description" content="Download Greg.exe for Windows x64. Record voiceovers straight away and set up local text-to-speech inside Greg. No Python installation or terminal required.">
   <link rel="canonical" href="https://uxillary.github.io/greg-ai/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en_GB">
   <meta property="og:site_name" content="Greg">
   <meta property="og:url" content="https://uxillary.github.io/greg-ai/">
   <meta property="og:title" content="Greg | Recording Studio &amp; Text-to-Speech for Windows">
-  <meta property="og:description" content="Record a voiceover, then use a take as a voice reference to read new lines aloud. Preview both tools in one Windows app.">
+  <meta property="og:description" content="Open Greg.exe to start recording on Windows. Set up optional text-to-speech inside the app and use a take as your voice reference.">
   <meta property="og:image" content="https://uxillary.github.io/greg-ai/social.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -28,14 +28,14 @@
   {
     "@context": "https://schema.org", "@type": "SoftwareApplication",
     "name": "Greg", "operatingSystem": "Windows",
-    "description": "A recording studio and local text-to-speech app for Windows. Both tools are included in the source preview.",
-    "softwareVersion": "0.1.0-preview.2",
+    "description": "A standalone Windows recording studio with optional local text-to-speech.",
+    "softwareVersion": "0.1.0-preview.3",
     "applicationCategory": "MultimediaApplication",
-    "softwareRequirements": "64-bit Python 3.12. Speech generation requires a compatible NVIDIA GPU and a separate Qwen3-TTS installation.",
+    "softwareRequirements": "Windows x64. Optional speech generation requires an NVIDIA GPU with CUDA and BF16 support and an in-app download.",
     "url": "https://uxillary.github.io/greg-ai/",
     "screenshot": ["https://uxillary.github.io/greg-ai/studio.png", "https://uxillary.github.io/greg-ai/speak.png"],
-    "downloadUrl": "https://uxillary.github.io/greg-ai/Greg-0.1.0-preview.2.zip",
-    "installUrl": "https://uxillary.github.io/greg-ai/Greg-Setup.txt",
+    "downloadUrl": "https://github.com/uxillary/greg-ai/releases/download/greg-v0.1.0-preview.3/Greg.exe",
+    "installUrl": "https://uxillary.github.io/greg-ai/setup.html",
     "sameAs": "https://github.com/uxillary/greg-ai"
   }
   </script>
@@ -67,34 +67,34 @@
           <div class="graduations"><span>−</span><span>−</span><span>+</span><span>−</span><span>−</span></div>
           </div>
           <h1 id="hero-title"><span class="sr-only">Greg. </span>Recording studio &amp;<br>text-to-speech in one.</h1>
-          <p>Record a few lines, then choose a take as your voice reference. Type a new line and Greg reads it aloud on your PC.</p>
+          <p>Double-click Greg.exe to start recording. Set up Speak inside Greg to hear new lines read aloud using one of your takes.</p>
           <div class="actions">
-            <a class="download" href="Greg-0.1.0-preview.2.zip" download>Get Greg <span aria-hidden="true">↓</span></a>
-            <a href="Greg-Setup.txt">Setup guide ↗</a>
+            <a class="download" href="https://github.com/uxillary/greg-ai/releases/download/greg-v0.1.0-preview.3/Greg.exe">Get Greg.exe <span aria-hidden="true">↓</span></a>
+            <a href="setup.html">Setup guide ↗</a>
           </div>
-          <small>Windows · Python 3.12 · Source ZIP<br>Speak needs a compatible NVIDIA GPU and a model download.</small>
+          <small>Windows x64 · 98 MB · Unsigned preview<br>No Python install or PowerShell needed.</small>
         </div>
         <figure class="screens">
           <a class="record-screen" href="studio.png"><img src="studio.png" width="1150" height="750" alt="View full Record screenshot with a reading prompt, input level meter and microphone off" fetchpriority="high"></a>
-          <a class="speak-screen" href="speak.png"><img src="speak.png" width="1150" height="750" alt="View full Speak screenshot with a local model, voice reference controls and sample text"></a>
+          <a class="speak-screen" href="speak.png"><img src="speak.png" width="1150" height="750" alt="View full Speak screenshot with the Set up Speak button, voice reference controls and sample text"></a>
           <figcaption>
             <div role="radiogroup" aria-label="App screenshot">
               <label><input class="sr-only" type="radio" name="screen" value="record" checked><svg aria-hidden="true" width="14" height="14"><circle cx="7" cy="7" r="5" fill="#f48072"/></svg>Record</label>
               <label><input class="sr-only" type="radio" name="screen" value="speak"><svg aria-hidden="true" width="14" height="14"><path d="M1 6v2m3-5v8m3-10v12m3-9v6m3-5v4" fill="none" stroke="#80d9c0" stroke-width="1.6" stroke-linecap="round"/></svg>Speak</label>
             </div>
-            <span>Combined preview</span>
+            <span>Windows preview</span>
           </figcaption>
         </figure>
       </section>
       <section class="features" aria-label="How Greg works">
         <article><h2><span class="step">01</span> Record</h2><p>Bring a script or pick from 500 prompts. Calibrate your mic, record line by line and retake just the parts you want to change.</p></article>
-        <article><h2><span class="step">02</span> Speak</h2><p>Choose a short take from your voice library and type what you want to hear. Speak generates speech locally with Qwen3-TTS.</p></article>
+        <article><h2><span class="step">02</span> Speak</h2><p>Choose Set up Speak to download the speech tools and model. This optional feature needs a compatible NVIDIA GPU and several GB of space.</p></article>
         <article><h2><span class="step">03</span> Export</h2><p>Join your recorded lines into a voiceover or save a generated clip as a WAV. Your original 24-bit takes stay on your PC.</p></article>
       </section>
     </main>
     <footer>
       <p>Born from a Scottish voice experiment.</p>
-      <a href="Greg-0.1.0-preview.2.zip.sha256" download>ZIP checksum</a>
+      <a href="https://github.com/uxillary/greg-ai/releases/download/greg-v0.1.0-preview.3/Greg.exe.sha256">EXE checksum</a>
       <a href="https://github.com/uxillary/greg-ai/blob/main/docs/GIT_VOICE_EXPOSURE.md">Recording privacy</a>
       <button id="motion-toggle" type="button" aria-pressed="false" aria-controls="signal" hidden><span class="motion-glyph" aria-hidden="true"></span><span id="motion-label">Motion off</span></button>
     </footer>
