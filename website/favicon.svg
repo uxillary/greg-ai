@@ -1,1 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="8" fill="#08090b"/><path d="M48 16H16v32h32V30H30" fill="none" stroke="#d3dbe6" stroke-width="4"/><path d="M25 16v14m12 18V39" stroke="#8da3b8" stroke-width="3"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <title>Greg</title>
+  <defs>
+    <linearGradient id="graphite" x2="0" y2="1">
+      <stop stop-color="#191f27"/>
+      <stop offset="1" stop-color="#08090b"/>
+    </linearGradient>
+    <linearGradient id="silver" x2=".24" y2="1">
+      <stop stop-color="#f5f8fc"/>
+      <stop offset=".52" stop-color="#d3dbe6"/>
+      <stop offset="1" stop-color="#a6b6c8"/>
+    </linearGradient>
+  </defs>
+  <rect x=".5" y=".5" width="63" height="63" rx="11" fill="url(#graphite)" stroke="#394451"/>
+  <path d="M24 14v16m14 20V39" fill="none" stroke="#8da3b8" stroke-width="4"/>
+  <path d="M53 14H14v36h36V30H30" fill="none" stroke="url(#silver)" stroke-width="6"/>
+</svg>

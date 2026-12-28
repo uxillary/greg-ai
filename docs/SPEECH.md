@@ -1,6 +1,10 @@
-# Greg Speak
+# <img src="../website/favicon.svg" alt="" width="36" height="36" align="absmiddle"> Greg Speak
 
-Use the full repository for Speak. Install the [Studio runtime](../STUDIO.md) and [Qwen runtime](SETUP.md), cache a pinned Base model and accept a short recording in Studio first. The Studio-only ZIP omits synthesis.
+For **Record + Speak in one window**, open `Greg.cmd` and follow [the combined ZIP setup guide](../Greg-Setup.txt). Accept a short take in that window’s own library and choose **Use in Speak**. The combined ZIP includes the speech worker. Install the Qwen runtime and model separately.
+
+## Standalone speech window
+
+Use the full repository for the standalone window. Install the [Studio runtime](../STUDIO.md) and [Qwen runtime](SETUP.md), cache a pinned Base model and accept a short recording in Studio first. The older Studio-only ZIP omits synthesis.
 
 Double-click **Speak.cmd** in the repository folder to open the speech window. You can also open PowerShell in the repository and run:
 

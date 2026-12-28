@@ -10,10 +10,9 @@ def main():
     parser.add_argument("--screenshot", type=Path)
     args = parser.parse_args()
     from PySide6.QtCore import QTimer
-    from PySide6.QtWidgets import QApplication
+    from ..branding import application
     from .ui import SpeechWindow
-    app = QApplication.instance() or QApplication([])
-    app.setApplicationName("Greg Speak")
+    app = application("Speak")
     window = SpeechWindow()
     window.show()
     if args.screenshot:

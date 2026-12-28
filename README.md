@@ -1,10 +1,14 @@
-# Greg Recording Studio
+# <img src="website/favicon.svg" alt="" width="36" height="36" align="absmiddle"> Greg Recording Studio
 
 **Record a voiceover one line at a time.** Paste a script or choose from 500 reading prompts. Calibrate your mic, listen back and replace just the lines you want to change. Greg keeps your original 24-bit WAV takes on your PC.
 
 [**Get Studio for Windows**](https://github.com/uxillary/greg-ai/releases/tag/studio-v0.1.0-preview.1) · [First recording](STUDIO.md) · [GitHub Pages](https://uxillary.github.io/greg-ai/?utm_source=github&utm_medium=readme&utm_campaign=studio_preview) · [Story on ChatGPT Sites](https://greg-voice-project.admjski.chatgpt.site/?utm_source=github&utm_medium=readme&utm_campaign=studio_preview) · [Docs](docs/README.md)
 
-![Greg Studio with a built-in reading prompt, level meter and microphone off](website/studio.png)
+**Record + Speak in one window** · [Combined ZIP setup](Greg-Setup.txt) · [Record](website/studio.png) · [Speak](website/speak.png)
+
+Open `Greg.cmd` in the combined ZIP or checkout. Speech generation needs a separate Qwen3-TTS installation and compatible NVIDIA GPU. The older Studio release linked above is recording-only.
+
+![Greg's combined preview on Record with a built-in prompt, level meter and microphone off](website/studio.png)
 
 ## Try it on Windows
 

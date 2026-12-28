@@ -16,6 +16,7 @@ py -3.12 -m venv .venv-checks
 ./.venv-checks/Scripts/python.exe -m pip install -r requirements/checks.txt
 ./.venv-checks/Scripts/python.exe -m unittest discover -s tests -v
 ./.venv-checks/Scripts/python.exe -m ruff check synth_qwen.py commands/audit_dataset.py tests
+node website/build.mjs
 ./.venv-checks/Scripts/python.exe scripts/check-repo.py
 
 # Studio checks, after scripts/setup-studio.ps1
@@ -25,9 +26,9 @@ $env:QT_QPA_PLATFORM = "offscreen"
 
 Offscreen checks use synthetic inputs. Actual microphone behaviour, playback, visual usability and voice identity still require owner review. No model download or inference is needed for the lightweight tests.
 
-## Studio source preview
+## Windows source previews
 
-Run `python scripts/package-studio.py` from a reviewed checkout. The script writes a ZIP and SHA-256 checksum to `output/releases/` using an explicit file list. Check the list and launch the extracted copy with an empty library before release. Never distribute a working installation.
+Run `python scripts/package-studio.py --combined` for Record and Speak together. Omit `--combined` for the standalone recorder. The script writes a ZIP and SHA-256 checksum to `output/releases/` using an explicit file list. Check the list and launch the extracted copy with an empty library before release. Never distribute a working installation.
 
 ## Data and changes
 

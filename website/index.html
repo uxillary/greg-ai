@@ -4,34 +4,38 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#08090b">
-  <title>Greg Recording Studio | Local voice recorder for Windows</title>
-  <meta name="description" content="Record voiceovers on Windows. Split scripts into short takes, calibrate your mic and keep 24-bit WAV originals locally. Includes 500 reading prompts.">
+  <title>Greg | Recording Studio &amp; Text-to-Speech for Windows</title>
+  <meta name="description" content="Greg combines a recording studio and local text-to-speech in one Windows app. Record a voiceover, use a take as a voice reference and save new lines as WAV files.">
   <link rel="canonical" href="https://uxillary.github.io/greg-ai/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en_GB">
-  <meta property="og:site_name" content="Greg Recording Studio">
+  <meta property="og:site_name" content="Greg">
   <meta property="og:url" content="https://uxillary.github.io/greg-ai/">
-  <meta property="og:title" content="Greg Recording Studio for Windows">
-  <meta property="og:description" content="Record a voiceover one line at a time. Bring a script or choose from 500 prompts. Keep the original WAVs on your PC.">
+  <meta property="og:title" content="Greg | Recording Studio &amp; Text-to-Speech for Windows">
+  <meta property="og:description" content="Record a voiceover, then use a take as a voice reference to read new lines aloud. Preview both tools in one Windows app.">
   <meta property="og:image" content="https://uxillary.github.io/greg-ai/social.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Greg Recording Studio with a reading prompt, level meter and record button">
+  <meta property="og:image:alt" content="Greg’s combined preview with the recording studio open and a switch between Record and Speak">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://uxillary.github.io/greg-ai/social.png">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 256x256">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
   <link rel="preload" href="fonts/SpaceGrotesk.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script src="script.js" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org", "@type": "SoftwareApplication",
-    "name": "Greg Recording Studio", "operatingSystem": "Windows",
-    "applicationCategory": "MultimediaApplication", "softwareVersion": "0.1.0-preview.1",
-    "softwareRequirements": "64-bit Python 3.12",
+    "name": "Greg", "operatingSystem": "Windows",
+    "description": "A recording studio and local text-to-speech app for Windows. Both tools are included in the source preview.",
+    "softwareVersion": "0.1.0-preview.2",
+    "applicationCategory": "MultimediaApplication",
+    "softwareRequirements": "64-bit Python 3.12. Speech generation requires a compatible NVIDIA GPU and a separate Qwen3-TTS installation.",
     "url": "https://uxillary.github.io/greg-ai/",
-    "screenshot": "https://uxillary.github.io/greg-ai/studio.png",
-    "installUrl": "https://github.com/uxillary/greg-ai/blob/main/STUDIO.md",
+    "screenshot": ["https://uxillary.github.io/greg-ai/studio.png", "https://uxillary.github.io/greg-ai/speak.png"],
+    "downloadUrl": "https://uxillary.github.io/greg-ai/Greg-0.1.0-preview.2.zip",
+    "installUrl": "https://uxillary.github.io/greg-ai/Greg-Setup.txt",
     "sameAs": "https://github.com/uxillary/greg-ai"
   }
   </script>
@@ -40,17 +44,17 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="page-shell">
     <header>
-      <a class="brand" href="#main"><img src="favicon.svg" width="32" height="32" alt="">Recording Studio</a>
+      <a class="brand" href="#main"><img src="favicon.svg" width="36" height="36" alt="Greg"> Record + Speak</a>
       <nav aria-label="Project">
-        <a href="https://greg-voice-project.admjski.chatgpt.site/?utm_source=github_pages&amp;utm_medium=referral&amp;utm_campaign=studio_preview">Story <span>on ChatGPT Sites</span></a>
-        <a href="https://github.com/uxillary/greg-ai?utm_source=github_pages&amp;utm_medium=referral&amp;utm_campaign=studio_preview">GitHub ↗</a>
+        <a href="https://greg-voice-project.admjski.chatgpt.site/?utm_source=github_pages&amp;utm_medium=referral&amp;utm_campaign=studio_preview">Story <span class="story-source">on ChatGPT Sites</span></a>
+        <a href="https://github.com/uxillary/greg-ai?utm_source=github_pages&amp;utm_medium=referral&amp;utm_campaign=studio_preview">GitHub <span class="source-mark" aria-hidden="true">[ + ]</span></a>
       </nav>
     </header>
     <main id="main">
       <section class="hero" aria-labelledby="hero-title">
         <div class="intro">
           <div class="visual-stage" aria-hidden="true">
-          <img src="wordmark.svg" width="1040" height="260" alt="">
+          <img src="wordmark.svg" width="224" height="56" alt="">
           <div class="signal" id="signal" aria-hidden="true">
             <svg viewBox="0 0 1200 200" preserveAspectRatio="none">
               <defs><linearGradient id="signal-fade"><stop stop-color="#b6d7e9" stop-opacity="0"/><stop offset=".15" stop-color="#b6d7e9" stop-opacity=".4"/><stop offset=".5" stop-color="#e5f5ff"/><stop offset=".85" stop-color="#b6d7e9" stop-opacity=".4"/><stop offset="1" stop-color="#b6d7e9" stop-opacity="0"/></linearGradient></defs>
@@ -60,29 +64,37 @@
               </g>
             </svg>
           </div>
+          <div class="graduations"><span>−</span><span>−</span><span>+</span><span>−</span><span>−</span></div>
           </div>
-          <h1 id="hero-title"><span class="sr-only">Greg Recording Studio. </span>Record a voiceover<br>one line at a time.</h1>
-          <p>Bring a script or pick from 500 prompts. Retake a single line, then export the whole read as a WAV.</p>
+          <h1 id="hero-title"><span class="sr-only">Greg. </span>Recording studio &amp;<br>text-to-speech in one.</h1>
+          <p>Record a few lines, then choose a take as your voice reference. Type a new line and Greg reads it aloud on your PC.</p>
           <div class="actions">
-            <a class="download" href="https://github.com/uxillary/greg-ai/releases/tag/studio-v0.1.0-preview.1?utm_source=github_pages&amp;utm_medium=referral&amp;utm_campaign=studio_preview">Get Studio <span aria-hidden="true">↓</span></a>
-            <a href="https://github.com/uxillary/greg-ai/blob/main/STUDIO.md">Setup guide ↗</a>
+            <a class="download" href="Greg-0.1.0-preview.2.zip" download>Get Greg <span aria-hidden="true">↓</span></a>
+            <a href="Greg-Setup.txt">Setup guide ↗</a>
           </div>
-          <small>Windows · Python 3.12 · Source preview 0.1.0</small>
+          <small>Windows · Python 3.12 · Source ZIP<br>Speak needs a compatible NVIDIA GPU and a model download.</small>
         </div>
-        <figure>
-          <a href="studio.png" aria-label="View the full Studio screenshot"><img src="studio.png" width="1140" height="720" alt="Greg Studio with a reading prompt, input level meter and the microphone off" fetchpriority="high"></a>
-          <figcaption>01 / 500 <span>Conversation</span> <span>24-bit WAV</span></figcaption>
+        <figure class="screens">
+          <a class="record-screen" href="studio.png"><img src="studio.png" width="1150" height="750" alt="View full Record screenshot with a reading prompt, input level meter and microphone off" fetchpriority="high"></a>
+          <a class="speak-screen" href="speak.png"><img src="speak.png" width="1150" height="750" alt="View full Speak screenshot with a local model, voice reference controls and sample text"></a>
+          <figcaption>
+            <div role="radiogroup" aria-label="App screenshot">
+              <label><input class="sr-only" type="radio" name="screen" value="record" checked><svg aria-hidden="true" width="14" height="14"><circle cx="7" cy="7" r="5" fill="#f48072"/></svg>Record</label>
+              <label><input class="sr-only" type="radio" name="screen" value="speak"><svg aria-hidden="true" width="14" height="14"><path d="M1 6v2m3-5v8m3-10v12m3-9v6m3-5v4" fill="none" stroke="#80d9c0" stroke-width="1.6" stroke-linecap="round"/></svg>Speak</label>
+            </div>
+            <span>Combined preview</span>
+          </figcaption>
         </figure>
       </section>
-      <section class="features" aria-label="How Studio works">
-        <article><h2>01 &nbsp; Calibrate</h2><p>Check room noise and practise a louder line. Listen back before you start the session.</p></article>
-        <article><h2>02 &nbsp; Record</h2><p>Press Space to start and stop. Play a take, correct the words and keep your original audio locally.</p></article>
-        <article><h2>03 &nbsp; Export</h2><p>Join the accepted lines into a 48 kHz voiceover. Fades and level adjustments go on the copy.</p></article>
+      <section class="features" aria-label="How Greg works">
+        <article><h2><span class="step">01</span> Record</h2><p>Bring a script or pick from 500 prompts. Calibrate your mic, record line by line and retake just the parts you want to change.</p></article>
+        <article><h2><span class="step">02</span> Speak</h2><p>Choose a short take from your voice library and type what you want to hear. Speak generates speech locally with Qwen3-TTS.</p></article>
+        <article><h2><span class="step">03</span> Export</h2><p>Join your recorded lines into a voiceover or save a generated clip as a WAV. Your original 24-bit takes stay on your PC.</p></article>
       </section>
     </main>
     <footer>
       <p>Born from a Scottish voice experiment.</p>
-      <a href="https://github.com/uxillary/greg-ai/blob/main/docs/SPEECH.md">Explore Greg Speak ↗</a>
+      <a href="Greg-0.1.0-preview.2.zip.sha256" download>ZIP checksum</a>
       <a href="https://github.com/uxillary/greg-ai/blob/main/docs/GIT_VOICE_EXPOSURE.md">Recording privacy</a>
       <button id="motion-toggle" type="button" aria-pressed="false" aria-controls="signal" hidden><span class="motion-glyph" aria-hidden="true"></span><span id="motion-label">Motion off</span></button>
     </footer>

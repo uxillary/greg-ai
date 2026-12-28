@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
     QCheckBox, QSpinBox, QSplitter,
 )
 
+from ..branding import application, wordmark
 from .audio import RATES, check_device, input_devices
 from .controller import Controller
 from .quality import Targets, assess, calibrated_targets, details_text
@@ -30,7 +31,6 @@ from .widgets import Illustration, LevelCoach, button, icon, label, sound_settin
 STYLE = """
 QWidget { background: #11151b; color: #e8edf3; font-family: 'Segoe UI'; font-size: 14px; }
 QMainWindow { background: #11151b; }
-QLabel#brand { font-size: 24px; font-weight: 700; letter-spacing: 3px; padding: 0 10px; }
 QLabel#muted { color: #98a7b9; }
 QLabel#eyebrow { color: #80d9c0; font-size: 12px; font-weight: 600; letter-spacing: 2px; }
 QLabel#title { font-size: 28px; font-weight: 600; }
@@ -111,7 +111,7 @@ class StudioWindow(QMainWindow):
         side = QVBoxLayout(sidebar)
         side.setContentsMargins(14, 24, 14, 24)
         side.setSpacing(7)
-        side.addWidget(label("GREG", "brand"))
+        side.addWidget(wordmark(29), alignment=Qt.AlignmentFlag.AlignHCenter)
         side.addSpacing(24)
         self.pages = QStackedWidget()
         self.nav = []
@@ -1219,8 +1219,6 @@ class StudioWindow(QMainWindow):
 
 
 def configure_application():
-    app = QApplication.instance() or QApplication([])
-    app.setApplicationName("Greg Recording Studio")
-    app.setOrganizationName("Greg")
+    app = application("Recording Studio")
     app.setFont(QFont("Segoe UI", 10))
     return app

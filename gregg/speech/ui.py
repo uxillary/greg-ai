@@ -13,11 +13,11 @@ from PySide6.QtWidgets import (
     QPlainTextEdit, QProgressBar, QPushButton, QSlider, QVBoxLayout, QWidget,
 )
 
+from ..branding import wordmark
 from .core import ROOT, create_request, discover_models, discover_voices, export_wav
 
 STYLE = """
 QWidget { background: #101215; color: #e9ecef; font-family: 'Segoe UI'; font-size: 14px; }
-QLabel#brand { font-size: 36px; font-weight: 700; letter-spacing: 5px; }
 QLabel#muted { color: #8e979f; }
 QLabel#signal { color: #95ddc6; font-size: 12px; letter-spacing: 2px; }
 QLabel#status { color: #95ddc6; }
@@ -114,7 +114,7 @@ class SpeechWindow(QMainWindow):
         box.setContentsMargins(32, 26, 32, 24)
         box.setSpacing(14)
         header = QHBoxLayout()
-        header.addWidget(label("GREG", "brand"))
+        header.addWidget(wordmark(36))
         header.addStretch()
         header.addWidget(label("SPEAK / LOCAL", "signal"))
         box.addLayout(header)

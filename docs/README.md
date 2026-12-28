@@ -1,4 +1,4 @@
-# Greg documentation
+# <img src="../website/favicon.svg" alt="" width="36" height="36" align="absmiddle"> Greg documentation
 
 **[Record your first take](../STUDIO.md)** · [Make a voiceover](../STUDIO.md#turn-a-script-into-a-voiceover) · [Generate speech](SPEECH.md) · [Browse the code](REPOSITORY.md)
 

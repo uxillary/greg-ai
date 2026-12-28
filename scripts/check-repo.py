@@ -54,8 +54,10 @@ def check():
             if parsed.fragment and parsed.fragment not in page.ids:
                 errors.append(f"website/index.html: missing anchor {target}")
             continue
-        path = (WEBSITE / unquote(parsed.path)).resolve()
-        if not path.is_relative_to(WEBSITE) or not path.is_file():
+        # The ZIP, checksum and setup guide are assembled by the Pages build.
+        base = WEBSITE / "dist" if parsed.path.endswith((".zip", ".zip.sha256", "Greg-Setup.txt")) else WEBSITE
+        path = (base / unquote(parsed.path)).resolve()
+        if not path.is_relative_to(base) or not path.is_file():
             errors.append(f"website/index.html: missing public asset {target}")
 
     metadata = json.loads((ROOT / ".github/repository.json").read_text(encoding="utf-8"))

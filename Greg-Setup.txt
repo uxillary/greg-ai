@@ -1,0 +1,47 @@
+Greg  |  Record + Speak  |  Windows source preview 0.1.0-preview.2
+
+GET STARTED
+
+1. Install 64-bit Python 3.12 with the Windows Python launcher.
+   https://www.python.org/downloads/windows/
+2. Extract the entire ZIP to a writable folder outside cloud sync.
+3. Double-click Greg.cmd. Choose Y to install the desktop dependencies
+   locally on first use. Open Greg.cmd again whenever you want to return.
+4. Choose your microphone in Settings. In Record, calibrate your mic and
+   press Space to start and stop. Listen back before accepting a take.
+   Recording works without a GPU or speech model.
+
+If the first installation was interrupted, open PowerShell in the folder
+containing Greg.cmd and run these commands one at a time.
+
+    py -3.12 -m venv .venv-studio
+    & .\.venv-studio\Scripts\python.exe -m pip install -r requirements\studio.txt
+    & .\.venv-studio\Scripts\python.exe -m pip check
+    .\Greg.cmd
+
+SPEAK  |  OPTIONAL LOCAL MODEL
+
+The app includes the speech controls and synthesis worker. Generation needs
+an NVIDIA GPU with CUDA and BF16 support, current drivers, the separate
+Qwen runtime and a model. The 0.6B model download is about 2.5 GB, in
+addition to several GB for the runtime. No voices or weights are bundled.
+
+Close Greg. In PowerShell beside Greg.cmd, run each command in order.
+Stop if a command fails. See docs\SETUP.md for troubleshooting and how
+to resume an interrupted runtime installation.
+
+    .\scripts\setup-qwen.ps1
+    & .\.venv-qwen3\Scripts\python.exe -c "import torch, torchaudio; from qwen_tts import Qwen3TTSModel; assert torch.cuda.is_available() and torch.cuda.is_bf16_supported(); print(torch.cuda.get_device_name())"
+    & .\.venv-qwen3\Scripts\python.exe -c "from huggingface_hub import snapshot_download; r='5d83992436eae1d760afd27aff78a71d676296fc'; snapshot_download('Qwen/Qwen3-TTS-12Hz-0.6B-Base', revision=r, local_dir='.hf-cache/gregg-models/'+r)"
+
+Reopen Greg.cmd. Record and accept a 1-30 second take with an accurate
+transcript. Select the take in Voice library, choose Use in Speak, type a
+short passage and select Generate speech. Listen before saving the WAV.
+Use only voices and text you have permission to use.
+
+KEEP YOUR WORK
+
+The combined app starts with its own empty library. Back up the complete
+output\combined-preview\private\studio folder and output\speech before
+upgrading. They can contain personal recordings and transcripts. Extract
+updates into a new folder and keep the old one until your work is safe.

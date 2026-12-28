@@ -1,4 +1,4 @@
-# Greg Recording Studio · Windows preview
+# <img src="website/favicon.svg" alt="" width="36" height="36" align="absmiddle"> Greg Recording Studio · Windows preview
 
 Record a script in short takes or work through 500 reading prompts. Studio saves mono 24-bit WAV originals on your computer. You need a microphone and **64-bit Python 3.12**. Recording works without a GPU, an AI model or an account.
 
@@ -16,6 +16,8 @@ py -3.12 -m venv .venv-studio
 ```
 
 Next time, double-click **Studio.cmd**. If the download was interrupted, repeat the last three commands. If `py` cannot find 3.12, replace `py -3.12` with `& "C:\path\to\python.exe"` for your 64-bit Python 3.12 installation.
+
+To add a **Greg Recording Studio** shortcut with the Greg icon to your desktop, run `& .\scripts\create-shortcut.ps1` in PowerShell after setup.
 
 ## Record a first take
 
