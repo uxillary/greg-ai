@@ -116,3 +116,26 @@ website/dist/
 .sites-checkout/
 .sites-checkout-*/
 .sites-runtime/
+
+# Local dataset transcripts, backups, database journals and capture buffers
+/dataset/
+/metadata*.csv
+*.bundle
+*.sqlite3-*
+*.db
+*.raw
+*.f32
+*.pcm
+*.webm
+*.mp4
+*.mkv
+*.mov
+*.mka
+*.caf
+*.amr
+*.w64
+*.srt
+*.vtt
+*.onnx
+*.joblib
+*.bin
