@@ -4,33 +4,53 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#08090b">
-  <meta name="description" content="A Scottish voice project. A local recording studio, original voice recordings and controlled experiments with Qwen3-TTS.">
+  <title>Greg Recording Studio | Local voice recorder for Windows</title>
+  <meta name="description" content="Record voiceovers on Windows. Split scripts into short takes, calibrate your mic and keep 24-bit WAV originals locally. Includes 500 reading prompts.">
+  <link rel="canonical" href="https://uxillary.github.io/greg-ai/">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="GREG — Voice project">
-  <meta property="og:description" content="Recording. Voice. AI. A Scottish voice project, built locally.">
-  <meta name="twitter:card" content="summary">
-  <title>GREG — Voice project</title>
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:site_name" content="Greg Recording Studio">
+  <meta property="og:url" content="https://uxillary.github.io/greg-ai/">
+  <meta property="og:title" content="Greg Recording Studio for Windows">
+  <meta property="og:description" content="Record a voiceover one line at a time. Bring a script or choose from 500 prompts. Keep the original WAVs on your PC.">
+  <meta property="og:image" content="https://uxillary.github.io/greg-ai/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Greg Recording Studio with a reading prompt, level meter and record button">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://uxillary.github.io/greg-ai/social.png">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/SpaceGrotesk.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script src="script.js" defer></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org", "@type": "SoftwareApplication",
+    "name": "Greg Recording Studio", "operatingSystem": "Windows",
+    "applicationCategory": "MultimediaApplication", "softwareVersion": "0.1.0-preview.1",
+    "softwareRequirements": "64-bit Python 3.12",
+    "url": "https://uxillary.github.io/greg-ai/",
+    "screenshot": "https://uxillary.github.io/greg-ai/studio.png",
+    "installUrl": "https://github.com/uxillary/greg-ai/blob/main/STUDIO.md",
+    "sameAs": "https://github.com/uxillary/greg-ai"
+  }
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="page-shell">
-    <header class="site-header">
-      <a class="brand" href="#" aria-label="Greg home"><img src="wordmark.svg" width="104" height="26" alt="Greg"></a>
-      <span class="header-note">VOICE PROJECT</span>
-      <a class="source-link" href="https://github.com/uxillary/greg-ai">GitHub <span aria-hidden="true">[ + ]</span></a>
+    <header>
+      <a class="brand" href="#main"><img src="favicon.svg" width="32" height="32" alt="">Recording Studio</a>
+      <nav aria-label="Project">
+        <a href="https://greg-voice-project.admjski.chatgpt.site/?utm_source=github_pages&amp;utm_medium=referral&amp;utm_campaign=studio_preview">Story <span>on ChatGPT Sites</span></a>
+        <a href="https://github.com/uxillary/greg-ai?utm_source=github_pages&amp;utm_medium=referral&amp;utm_campaign=studio_preview">GitHub ↗</a>
+      </nav>
     </header>
-
     <main id="main">
       <section class="hero" aria-labelledby="hero-title">
-        <div class="hero-meta"><p>RECORDING / VOICE / AI</p><p>IN DEVELOPMENT</p></div>
-        <div class="visual-stage">
-          <div class="carbon-surface" aria-hidden="true"></div>
-          <div class="edge-light" aria-hidden="true"></div>
-          <h1 id="hero-title"><img src="wordmark.svg" width="1040" height="260" alt="GREG"></h1>
+        <div class="intro">
+          <div class="visual-stage" aria-hidden="true">
+          <img src="wordmark.svg" width="1040" height="260" alt="">
           <div class="signal" id="signal" aria-hidden="true">
             <svg viewBox="0 0 1200 200" preserveAspectRatio="none">
               <defs><linearGradient id="signal-fade"><stop stop-color="#b6d7e9" stop-opacity="0"/><stop offset=".15" stop-color="#b6d7e9" stop-opacity=".4"/><stop offset=".5" stop-color="#e5f5ff"/><stop offset=".85" stop-color="#b6d7e9" stop-opacity=".4"/><stop offset="1" stop-color="#b6d7e9" stop-opacity="0"/></linearGradient></defs>
@@ -40,24 +60,32 @@
               </g>
             </svg>
           </div>
-          <div class="stage-graduations" aria-hidden="true"><span>−</span><span>−</span><span>+</span><span>−</span><span>−</span></div>
-        </div>
-        <div class="hero-bottom">
-          <div class="project-intro">
-            <h2>A Scottish voice project.</h2>
-            <p>A local recording studio and experiments with voice AI. Built around original recordings, with a focus on accent, rhythm and pronunciation.</p>
           </div>
-          <button id="motion-toggle" type="button" aria-pressed="false" aria-controls="signal" hidden><span class="motion-glyph" aria-hidden="true"></span><span id="motion-label">Motion off</span></button>
+          <h1 id="hero-title"><span class="sr-only">Greg Recording Studio. </span>Record a voiceover<br>one line at a time.</h1>
+          <p>Bring a script or pick from 500 prompts. Retake a single line, then export the whole read as a WAV.</p>
+          <div class="actions">
+            <a class="download" href="https://github.com/uxillary/greg-ai/releases/tag/studio-v0.1.0-preview.1?utm_source=github_pages&amp;utm_medium=referral&amp;utm_campaign=studio_preview">Get Studio <span aria-hidden="true">↓</span></a>
+            <a href="https://github.com/uxillary/greg-ai/blob/main/STUDIO.md">Setup guide ↗</a>
+          </div>
+          <small>Windows · Python 3.12 · Source preview 0.1.0</small>
         </div>
-        <dl class="project-context" aria-label="About the project">
-          <div><dt>RECORD</dt><dd>500 prompts. Guided sessions.<br>Unprocessed original takes.</dd></div>
-          <div><dt>EXPLORE</dt><dd>Local Qwen3-TTS models.<br>Controlled voice comparisons.</dd></div>
-          <div><dt>REFINE</dt><dd>Listen for identity and accent.<br>Fine-tuning is a future step.</dd></div>
-        </dl>
+        <figure>
+          <a href="studio.png" aria-label="View the full Studio screenshot"><img src="studio.png" width="1140" height="720" alt="Greg Studio with a reading prompt, input level meter and the microphone off" fetchpriority="high"></a>
+          <figcaption>01 / 500 <span>Conversation</span> <span>24-bit WAV</span></figcaption>
+        </figure>
+      </section>
+      <section class="features" aria-label="How Studio works">
+        <article><h2>01 &nbsp; Calibrate</h2><p>Check room noise and practise a louder line. Listen back before you start the session.</p></article>
+        <article><h2>02 &nbsp; Record</h2><p>Press Space to start and stop. Play a take, correct the words and keep your original audio locally.</p></article>
+        <article><h2>03 &nbsp; Export</h2><p>Join the accepted lines into a 48 kHz voiceover. Fades and level adjustments go on the copy.</p></article>
       </section>
     </main>
-
-    <footer><p>Independent. In progress.</p><p class="footer-tools">Recording studio / Qwen3-TTS</p><a href="https://github.com/uxillary/greg-ai/tree/main/docs">Project notes</a></footer>
+    <footer>
+      <p>Born from a Scottish voice experiment.</p>
+      <a href="https://github.com/uxillary/greg-ai/blob/main/docs/SPEECH.md">Explore Greg Speak ↗</a>
+      <a href="https://github.com/uxillary/greg-ai/blob/main/docs/GIT_VOICE_EXPOSURE.md">Recording privacy</a>
+      <button id="motion-toggle" type="button" aria-pressed="false" aria-controls="signal" hidden><span class="motion-glyph" aria-hidden="true"></span><span id="motion-label">Motion off</span></button>
+    </footer>
   </div>
 </body>
 </html>

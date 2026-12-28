@@ -1,17 +1,23 @@
 {
   "name": "greg-ai",
   "display_name": "Greg",
-  "description": "A Scottish voice, kept human. Local recording, a private voice library and experiments with Qwen3-TTS.",
+  "description": "Record voiceovers on Windows with mic calibration, 500 reading prompts and a local WAV library. Explore Scottish speech with optional Qwen3-TTS tools.",
+  "homepage": "https://uxillary.github.io/greg-ai/",
   "topics": [
-    "voice-ai",
-    "voice-cloning",
+    "audio-recording",
+    "voice-recorder",
+    "voiceover",
+    "recording-studio",
+    "microphone",
+    "wav",
+    "speech-dataset",
+    "scottish-english",
+    "local-first",
     "text-to-speech",
     "qwen3-tts",
-    "audio-recording",
-    "recording-studio",
-    "scottish-english",
     "local-ai",
     "python",
-    "pyside6"
+    "pyside6",
+    "windows"
   ]
 }

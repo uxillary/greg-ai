@@ -6,10 +6,9 @@ On 9 December the owner separately authorised [expanding the recording prompts t
 
 ## Launch and first test
 
-Close any older studio window, then open PowerShell and run:
+For a fresh install, follow the [Studio quick start](../STUDIO.md). Otherwise, close any older Studio window and run this in PowerShell from the repository folder.
 
 ```powershell
-cd C:\Users\trigg\Documents\GitHub\greg-ai
 .\.venv-studio\Scripts\python.exe -m gregg.studio
 ```
 
@@ -21,7 +20,36 @@ The existing launcher also works:
 
 RS02A adds no dependencies. The installed `.venv-studio` is reused. For a fresh checkout, follow [RS01 setup](RS01.md#setup-on-a-fresh-checkout); audio, profiles, transcripts and metadata stay beneath ignored `private/studio/`.
 
-Start with **Calibrate mic**. For a Corsair VOID ELITE used as a headset, explicitly select **Headset / boom microphone**; Gregg starts at **Not sure / other** unless you previously saved a choice. The device name alone does not select a category or imply recording quality. Record one sentence afterwards, listen, correct the transcript and accept or leave it for review.
+Start with **Calibrate**. For a Corsair VOID ELITE used as a headset, explicitly select **Headset / boom microphone**; Greg starts at **Not sure / other** unless you previously saved a choice. The device name alone does not select a category or imply recording quality. Record one sentence afterwards, listen, correct the transcript and accept or leave it for review.
+
+## YouTube voiceovers
+
+Open **YouTube** (Ctrl+4), choose **New script**, paste the words to read and select **Split script**. Each new line starts a section. Greg splits longer lines into takes of up to 25 words, preferring sentence and clause boundaries. Prepared scripts stay in the local project picker. **Record** returns to the regular prompt list.
+
+1. Select **Open take**. Press Space to start and stop. Leave a short pause at each end.
+2. Listen, correct the transcript to match your actual words, then accept or retake. Greg advances one section at a time. **← Script** returns to the list. You can reopen a section and replace its take without losing previous masters.
+3. Once every section is accepted, select **Export WAV + data**, then **Open folder**. Each export gets a new folder under `private/studio/youtube/`. Listen through the joins before editing your video.
+
+| Output | Use |
+| --- | --- |
+| `voiceover.wav` | Import this mono 48 kHz, 24-bit WAV into your video editor. Greg uses the latest accepted take per section, shortens quiet edges, adds 5 ms edge fades and adjusts speech levels with a 12 dB boost limit and −2 dBFS sample peak ceiling. |
+| `clips/` | Individual PCM24 WAV copies with conservative edge trimming, a short fade and constant gain targeting −22 dBFS speech RMS. Boost is limited to 24 dB and peaks to −3 dBFS. Some files may still need word review. |
+| `candidates.jsonl` | Use this list to select clips. Each entry pairs the processed WAV with the spoken text and records the original path, hash, take ID, boundaries and gain. Paths are local to this computer. |
+| `review.jsonl` | Takes with signal concerns, possible clipping, evaluation wording, duration outside 1–30 seconds or unconfirmed wording stay in the voiceover and are held for review. |
+
+Studio looks for short button noises separated from speech by a quiet gap. Listen to first and last words, especially quiet consonants. **Trim edges → Save derived WAV** overrides the automatic boundaries for the video copy only. Other capture rates use local FFmpeg for conversion to 48 kHz. Training copies keep the original rate.
+
+The live meter uses your calibrated natural voice as a lower guide. For quiet takes, the level must be within 6 dB of that calibration and clear both the room and estimated noise by at least 25 dB or your higher configured minimum. Clipping, dropouts, high room noise and long pauses still trigger review.
+
+Studio checks English words offline if the separate `.venv` has Whisper, `~/.cache/whisper/base.pt` is available and FFmpeg is on PATH. It only uses an existing local checkpoint. **Check words** lets you play a prepared clip and confirm or correct the training transcript. Use it for disagreements, uncertain names or unavailable recognition. Export again to apply your corrections. Studio keeps confirmed words for the matching original file. It never substitutes the recogniser’s guess into the transcript.
+
+These lists support later training preparation. Listen for transcription errors and check for duplicate or held-out material before training. Studio never starts a training job or uploads the script or recordings.
+
+## Training progress
+
+Open **Training** (Ctrl+5) for the usable clip count and duration across all microphones. The 30-minute goal and sidebar meter track all usable audio until the library contains usable QuadCast S takes. Then they track that microphone separately. The total includes usable clips provisionally reserved for evaluation. This measures collection progress, not model training.
+
+Studio counts the latest accepted take for each line once. Reviewed library clips and YouTube exports use the prepared WAV duration. New standard prompts use the automatic trim after acceptance and signal checks. YouTube sections await export and word checks. Flagged takes, duplicate masters, missing files and alternates add no time. The dashboard reads local files without changing them.
 
 ## Seven calibration steps
 

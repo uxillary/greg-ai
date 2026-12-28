@@ -1,10 +1,28 @@
-import { cp, mkdir } from 'node:fs/promises';
+import { copyFile, lstat, mkdir, readdir } from 'node:fs/promises';
 
 const source = new URL('./', import.meta.url);
 const destination = new URL('./dist/', source);
-const assets = ['index.html', 'styles.css', 'script.js', 'favicon.svg', 'carbon.svg', 'wordmark.svg', 'fonts'];
-await mkdir(destination, { recursive: true });
-for (const asset of assets) {
-  await cp(new URL(asset, source), new URL(asset, destination), { recursive: true });
+const assets = [
+  'index.html', 'styles.css', 'script.js', 'favicon.svg', 'carbon.svg',
+  'wordmark.svg', 'studio.png', 'social.png', 'sitemap.xml',
+  'fonts/SpaceGrotesk.ttf', 'fonts/OFL.txt',
+];
+
+// Reject stale output and links. Never copy directories or clear an existing folder.
+for (const folder of ['', 'fonts/']) {
+  const dir = new URL(folder, destination);
+  await mkdir(dir, { recursive: true });
+  if (!(await lstat(dir)).isDirectory()) throw new Error('Expected a regular build directory');
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    if (!folder && entry.name === 'fonts' && entry.isDirectory()) continue;
+    if (!entry.isFile() || !assets.includes(folder + entry.name)) {
+      throw new Error('Unexpected item in website/dist. Review the folder before publishing.');
+    }
+  }
 }
-console.log(`Built ${assets.length} static assets in website/dist.`);
+for (const asset of assets) {
+  const file = new URL(asset, source);
+  if (!(await lstat(file)).isFile()) throw new Error('Expected a regular file: ' + asset);
+  await copyFile(file, new URL(asset, destination));
+}
+console.log(`Built ${assets.length} public files in website/dist.`);

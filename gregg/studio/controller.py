@@ -4,11 +4,14 @@ import math
 import time
 
 from .audio import Capture
+from .scripts import project_takes
 
 
 class Controller:
     def __init__(self, store, prompts, capture_factory=Capture):
         self.store, self.prompts = store, prompts
+        self.standard_prompts = prompts
+        self.project = None
         self.capture_factory = capture_factory
         self.session = store.new_session()
         self.index = min(max(int(store.setting("prompt_index", 0)), 0), len(prompts) - 1)
@@ -21,14 +24,14 @@ class Controller:
         self.countdown_deadline = None
         self.last_countdown = None
         self.pool = ThreadPoolExecutor(max_workers=1)
-        self.message = "Ready when you are. Your microphone is off."
+        self.message = ""
         resume = store.setting("resume_recording_id")
         if resume:
             try:
                 row = store.get(resume)
                 if row["status"] in ("review", "interrupted"):
                     self.resume(resume)
-                    self.message = "Your previous take is ready to review. Microphone is off."
+                    self.message = "Previous take restored"
             except ValueError:
                 pass
 
@@ -57,7 +60,7 @@ class Controller:
             self.pending_start = (device, rate, testing, device_key)
             self.countdown_deadline = time.monotonic() + countdown
             self.last_countdown = countdown
-            self.message = f"Get comfortable · recording begins in {countdown}. Microphone is off."
+            self.message = ""
             return
         self._open_capture(device, rate, testing, device_key)
 
@@ -72,7 +75,7 @@ class Controller:
         self.capture = self.capture_factory(device, rate, spool)
         self.capture.activity_threshold_dbfs = max(-65, profile["noise_dbfs"] + 10) if profile else -50
         self.capture.start()
-        self.message = "Microphone test · audio is not saved." if testing else "Recording · speak naturally."
+        self.message = "Microphone test · audio is not saved." if testing else ""
 
     def stop(self):
         if self.pending_start:
@@ -93,7 +96,7 @@ class Controller:
                 changed = True
             elif remaining != self.last_countdown:
                 self.last_countdown = remaining
-                self.message = f"Get comfortable · recording begins in {remaining}. Microphone is off."
+                self.message = ""
                 changed = True
         if self.capture and self.capture.done.is_set():
             capture, self.capture = self.capture, None
@@ -112,9 +115,9 @@ class Controller:
                 if self.take:
                     self.take = self.store.get(self.take["id"])
                 raise
-            self.message = completion_message or (self.take["error"] if self.take["status"] not in ("review", "accepted") else
-                                                  "Review your take and check the exact spoken words.")
-            self.store.set_setting("resume_recording_id", self.take["id"])
+            self.message = completion_message or self.take["error"]
+            if not self.project:
+                self.store.set_setting("resume_recording_id", self.take["id"])
             changed = True
         return changed
 
@@ -127,11 +130,12 @@ class Controller:
         if self.busy or not self.take:
             return
         self.store.accept(self.take["id"], text)
-        self.store.set_setting("resume_recording_id", None)
+        if not self.project:
+            self.store.set_setting("resume_recording_id", None)
         self.take = None
         if self.index < len(self.prompts) - 1:
             self.navigate(1)
-        self.message = "Saved · accepted master secured. Ready for another take."
+        self.message = "✓  Saved"
 
     def retake(self):
         if self.busy:
@@ -139,27 +143,57 @@ class Controller:
         if self.take:
             self.store.retake(self.take["id"])
         self.take = None
-        self.store.set_setting("resume_recording_id", None)
-        self.message = "Ready for a new take. Previous audio remains in the dataset."
+        if not self.project:
+            self.store.set_setting("resume_recording_id", None)
+        self.message = "Previous take kept"
 
     def navigate(self, delta):
         if self.busy:
             return
         self.index = min(max(0, self.index + delta), len(self.prompts) - 1)
+        if self.project:
+            self.open_section(self.project, self.index)
+            return
         self.store.set_setting("prompt_index", self.index)
         self.store.set_setting("resume_recording_id", None)
         self.take = None
-        self.message = "Ready. Unaccepted takes can be reopened in Dataset."
+        self.message = ""
+
+    def open_section(self, project, index):
+        if self.busy:
+            return
+        self.project, self.prompts, self.index = project, project["prompts"], index
+        accepted, pending = project_takes(project, self.store.rows())[index]
+        self.take = pending or accepted
+        self.message = pending["error"] or "Check the transcript" if pending else ""
+
+    def standard_mode(self):
+        if self.busy or not self.project:
+            return
+        self.project, self.prompts = None, self.standard_prompts
+        self.index = min(max(int(self.store.setting("prompt_index", 0)), 0), len(self.prompts) - 1)
+        self.take = None
+        self.message = ""
+        resume = self.store.setting("resume_recording_id")
+        if resume and self.store.get(resume)["status"] in ("review", "interrupted"):
+            self.resume(resume)
 
     def resume(self, identifier):
         if self.busy:
             return
         row = self.store.get(identifier)
+        if row["prompt_id"].startswith("yt-"):
+            key = row["prompt_id"].split("-")[1]
+            self.project = self.store.setting("youtube_projects", {})[key]
+            self.prompts = self.project["prompts"]
+        else:
+            self.project, self.prompts = None, self.standard_prompts
         self.index = next((i for i, p in enumerate(self.prompts) if p["id"] == row["prompt_id"]), self.index)
         self.take = row
-        self.store.set_setting("prompt_index", self.index)
-        self.store.set_setting("resume_recording_id", identifier)
-        self.message = row["error"] or f"Take status: {row['status']}."
+        if not self.project:
+            self.store.set_setting("prompt_index", self.index)
+            self.store.set_setting("resume_recording_id", identifier)
+        self.message = row["error"]
         if row["duration"] > 0 and not row["quality_json"]:
             self.future = self.pool.submit(self.store.analyse, identifier)
             self.message = "Analysing this original master locally…"

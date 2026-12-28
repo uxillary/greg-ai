@@ -1,5 +1,5 @@
 """Local measurements and explicitly labelled energy-based heuristics; no ASR."""
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 import math
 import struct
 
@@ -151,8 +151,31 @@ def measure(samples, rate, calibration_noise=None, targets=None):
     }
 
 
+def calibrated_targets(targets, profile, metrics=None):
+    """Relax the lower guides only for clean speech near a measured mic baseline."""
+    if not profile:
+        return targets
+    active = profile.get("speech_active_rms_dbfs")
+    peak = profile.get("speech_peak_dbfs")
+    room = profile.get("noise_dbfs")
+    minimum = max(25, targets.snr_min)
+    if (None in (active, peak, room) or room > targets.noise_max or active - room < minimum
+            or peak > targets.peak_high or profile.get("loud_peak_dbfs", -6) > -3):
+        return targets
+    if metrics is not None:
+        speech = metrics["estimated_speech_rms_dbfs"]
+        separation = metrics["estimated_snr_db"]
+        if (speech is None or abs(speech - active) > 6 or speech - room < minimum
+                or separation is None or separation < minimum):
+            return targets
+    return replace(targets, rms_low=min(targets.rms_low, max(-45, active - 6)),
+                   peak_low=min(targets.peak_low, max(-32, peak - 6)))
+
+
 def assess(metrics, targets=None, calibration=None, baseline=None, conditions=None, interrupted=False):
     targets = targets or Targets()
+    guides = calibrated_targets(targets, calibration, metrics)
+    personal = guides != targets
     reasons = []
     severity = 0
 
@@ -168,14 +191,14 @@ def assess(metrics, targets=None, calibration=None, baseline=None, conditions=No
     speech = metrics["estimated_speech_rms_dbfs"]
     if metrics["estimated_speech_duration"] < .25:
         advise(2, "Little speech-like activity was found. Listen to the take; check the microphone and input gain.")
-    elif speech is not None and speech < targets.rms_low:
-        advise(2 if speech < targets.rms_low - 10 else 1,
+    elif speech is not None and speech < guides.rms_low:
+        advise(2 if speech < guides.rms_low - 10 else 1,
                "The recording is quiet. Check microphone positioning or increase input gain slightly; keep your natural voice.")
     elif speech is not None and speech > targets.rms_high:
         advise(1, "Average activity level is above your guide. Consider reducing input gain.")
     if metrics["peak_dbfs"] > targets.peak_high and not metrics["clipped_samples"]:
         advise(1, "Peaks leave less headroom than your guide. Reduce input gain slightly.")
-    elif metrics["peak_dbfs"] < targets.peak_low and speech is not None:
+    elif metrics["peak_dbfs"] < guides.peak_low and speech is not None:
         advise(1, "Peaks are below your guide. Check playback before deciding whether to raise input gain.")
     noise = metrics["estimated_noise_dbfs"]
     if noise is not None and noise > targets.noise_max:
@@ -198,21 +221,23 @@ def assess(metrics, targets=None, calibration=None, baseline=None, conditions=No
         key = [conditions.get("device_key", ""), conditions.get("sample_rate"), 24, 1]
         if key[0] and known and key not in known:
             advise(1, "Microphone or recording format differs from the accepted dataset. Check that the change is intentional.")
-        if speech is not None and baseline.get("level_dbfs") is not None:
+        if not personal and speech is not None and baseline.get("level_dbfs") is not None:
             difference = abs(speech - baseline["level_dbfs"])
             if difference > 6:
                 advise(1, "Recording level differs by more than 6 dB from accepted samples. Check gain and microphone distance.")
             else:
                 reasons.append("Recording level is consistent with your accepted samples.")
-        if noise is not None and baseline.get("noise_dbfs") is not None and noise > baseline["noise_dbfs"] + 6:
+        if not personal and noise is not None and baseline.get("noise_dbfs") is not None and noise > baseline["noise_dbfs"] + 6:
             advise(1, "Estimated background is higher than the accepted dataset baseline.")
         profile = conditions.get("calibration_id")
         if profile and baseline.get("calibration_ids") and profile not in baseline["calibration_ids"]:
             advise(1, "This calibration profile differs from accepted samples. Check that your setup is consistent.")
+    if personal:
+        reasons.append("Lower level guides use your microphone calibration and measured speech separation.")
     if not reasons:
         reasons.append("No obvious signal issue was found. Listen and verify the exact transcript before accepting.")
     return {"assessment": ("Ready to accept", "Review recommended", "Retake recommended")[severity],
-            "reasons": reasons, "advisory": True}
+            "reasons": reasons, "advisory": True, "targets": asdict(guides), "personal": personal}
 
 
 def analyse_file(path, rate, targets=None, calibration=None, baseline=None, conditions=None, interrupted=False):

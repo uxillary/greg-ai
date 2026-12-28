@@ -34,7 +34,7 @@ def text(value, name=None):
 class CalibrationDialog(QDialog):
     def __init__(self, store, devices, selected_name, rate, parent=None, capture_factory=None):
         super().__init__(parent)
-        self.setWindowTitle('Gregg · Set up your next recording')
+        self.setWindowTitle('Greg · Set up your next recording')
         self.setMinimumSize(640, 560)
         area = self.screen().availableGeometry()
         self.resize(max(640, min(850, area.width() - 40)), max(560, min(780, area.height() - 60)))
@@ -175,7 +175,7 @@ class CalibrationDialog(QDialog):
 
     def open_settings(self):
         if not sound_settings():
-            self.message.setText('Open Windows Settings → System → Sound manually. Gregg does not change settings for you.')
+            self.message.setText('Open Windows Settings → System → Sound manually. Greg does not change settings for you.')
 
     def discard_test(self):
         self.stop_playback()
@@ -317,7 +317,11 @@ class CalibrationDialog(QDialog):
                 elif m['estimated_speech_rms_dbfs'] is None:
                     self.message.setText('Microphone off · little activity was found. Check your input and mute switch, then retry naturally.')
                 elif m['estimated_speech_rms_dbfs'] < self.store.targets().rms_low:
-                    self.message.setText('Microphone off · captured speech is quiet. Check positioning and gain; keep your natural voice. Retry, or continue to listen to your test.')
+                    separation = m['estimated_speech_rms_dbfs'] - self.calibration.results['room']['rms_dbfs']
+                    if separation >= max(25, self.store.targets().snr_min):
+                        self.message.setText('Microphone off · quiet speech with good separation from the room. Continue to listen to your test.')
+                    else:
+                        self.message.setText('Microphone off · captured speech is quiet. Check positioning and gain, then listen to your test.')
                 else:
                     self.message.setText('Microphone off · useful level information captured. Continue, or retry after adjusting your setup.')
             self.render()

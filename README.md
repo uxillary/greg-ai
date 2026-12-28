@@ -1,69 +1,37 @@
-# Greg
+# Greg Recording Studio
 
-**A voice, kept human.**
+**Record a voiceover one line at a time.** Paste a script or choose from 500 reading prompts. Calibrate your mic, listen back and replace just the lines you want to change. Greg keeps your original 24-bit WAV takes on your PC.
 
-A personal exploration of recording, Scottish speech and local voice AI. Greg brings together a guided desktop recording studio, a private voice library and repeatable Qwen3-TTS experiments. The aim is to carry the speaker’s own accent, rhythm and character into generated speech.
+[**Get Studio for Windows**](https://github.com/uxillary/greg-ai/releases/tag/studio-v0.1.0-preview.1) · [First recording](STUDIO.md) · [GitHub Pages](https://uxillary.github.io/greg-ai/?utm_source=github&utm_medium=readme&utm_campaign=studio_preview) · [Story on ChatGPT Sites](https://greg-voice-project.admjski.chatgpt.site/?utm_source=github&utm_medium=readme&utm_campaign=studio_preview) · [Docs](docs/README.md)
 
-[Website source](website/) · [Documentation](docs/README.md) · [Setup](docs/SETUP.md) · [Contributing](CONTRIBUTING.md)
+![Greg Studio with a built-in reading prompt, level meter and microphone off](website/studio.png)
 
-## Where the project is
+## Try it on Windows
 
-- **Record:** a local desktop studio with microphone calibration, listen-back, quality guidance and 500 recording prompts.
-- **Explore:** local Qwen3-TTS synthesis and controlled reference/model comparisons.
-- **Compare references:** the [GREGG-03 early experiment](docs/GREGG-03.md) provides a private listening package using historical and newly recorded material.
-- **Listen:** voice identity, Scottish accent and pronunciation still need improvement. Owner listening acceptance is pending; fine-tuning is future work.
-- **Future goal:** audiobook narration in the owner's Scottish voice, starting with a [polished sample chapter](docs/ARCHITECTURE.md#future-goal-audiobook-narration).
-
-Greg is a work in progress. The website tells the story; the Python tools run locally. The Python package and historical milestone names retain `gregg` for compatibility.
-
-## Get started
-
-Use PowerShell from the repository root with **64-bit Python 3.12**. The recording studio and synthesis runtime have separate environments.
+The **0.1.0 preview** runs from source with 64-bit Python 3.12. You can record without a GPU or AI model. Extract the Studio release ZIP, or use the repository folder. Open PowerShell beside `Studio.cmd` and run this once.
 
 ```powershell
-# Record your own voice
-./scripts/setup-studio.ps1
-./scripts/launch-studio.ps1
+py -3.12 -m venv .venv-studio
+& .\.venv-studio\Scripts\python.exe -m pip install -r requirements/studio.txt
+.\Studio.cmd
 ```
 
-Already installed? Run only the launch command. See the [studio guide](docs/RS02A.md) for calibration, recording and review.
+After setup, double-click **Studio.cmd**. Pick your mic in **Settings**, return to **Record** and select **Calibrate**. Press **Space** to start and stop, **Ctrl+P** to listen and **Ctrl+Enter** to keep the take.
 
-```powershell
-# Explore local synthesis (separate installation)
-./scripts/setup-qwen.ps1
-./.venv-qwen3/Scripts/python.exe synth_qwen.py --reference-wav private/reference.wav --reference-text-file private/reference.txt --text "Aye, hello from Edinburgh." --language English --output output/first-greg.wav
-```
-
-Use a clean, single-speaker WAV and its exact spoken transcript. Start with 5–15 seconds. The first run downloads the pinned public model; inference runs locally. After the cache is populated, add `--offline` for offline inference. See [setup and troubleshooting](docs/SETUP.md) and [evaluation](docs/EVALUATION.md).
-
-## Find your way around
-
-| Folder | Purpose |
+| I want to… | Start here |
 | --- | --- |
-| `gregg/` | Voice adapters, reference tools and desktop recording studio |
-| `scripts/` | PowerShell setup, launch and evaluation helpers |
-| `requirements/` | Separate studio, synthesis and check dependencies |
-| `commands/` | Read-only legacy-dataset audit tool |
-| `tests/` | Automated checks using temporary/synthetic fixtures |
-| `eval/` | Fixed prompts and benchmark definitions |
-| `dataset/` | Local recordings and transcript tables (ignored) |
-| `docs/` | Guides, architecture, status and milestone evidence |
-| `website/` | Small, dependency-free project story website |
-| `archive/` | Preserved Coqui experiments, notes and source material |
+| Record my own script | [Split a script and export a voiceover](STUDIO.md#turn-a-script-into-a-voiceover) |
+| Build a speech library | [Explore the prompts](docs/PROMPT_LIBRARY.md) · [Review and trim takes](docs/RS02A.md#review-and-keep-your-place) |
+| Generate speech locally | [Greg Speak](docs/SPEECH.md) · [Separate Qwen3-TTS setup](docs/SETUP.md) |
+| Fix a problem | [Installation help](STUDIO.md#install-once) · [Report a bug](https://github.com/uxillary/greg-ai/issues/new/choose) |
+| Work on the project | [Source map](docs/REPOSITORY.md) · [Contributing](CONTRIBUTING.md) · [Website](website/) |
 
-## Development
+## Why Greg exists
 
-```powershell
-py -3.12 -m venv .venv-checks
-./.venv-checks/Scripts/python.exe -m pip install -r requirements/checks.txt
-./.venv-checks/Scripts/python.exe -m unittest discover -s tests -v
-./.venv-checks/Scripts/python.exe scripts/check-repo.py
-```
+Greg began with a question about Scottish speech. Could a local voice model keep the rhythm, place names and pronunciation that make a speaker sound like themselves? Studio is the recording tool that grew out of that experiment. The longer-term goal is a [sample audiobook chapter](docs/ARCHITECTURE.md#future-goal-audiobook-narration). [Voice comparisons](docs/GREGG-03.md) are experimental and listening review is ongoing.
 
-Studio checks use `.venv-studio`; see [contributing](CONTRIBUTING.md). To preview the website, run `py -3.12 -m http.server 8000 --bind 127.0.0.1 --directory website` and visit `http://127.0.0.1:8000`.
+## Your recordings
 
-## Recordings and rights
+Studio saves your library in `private/studio/`. Back up that folder before upgrading. Keep it, `output/`, exports and personal transcripts out of public issues and commits. If you have an older clone, read the [privacy and migration note](docs/GIT_VOICE_EXPOSURE.md) before contributing.
 
-Keep recordings and transcripts in `private/`, and generated audio and reports in `output/`. Both are ignored, along with audio formats, model weights and speaker representations. If you have an older checkout, follow the [privacy and migration guidance](docs/GIT_VOICE_EXPOSURE.md) before contributing.
-
-No project licence has been granted in this repository. Model, code, recording and source-text rights are separate; see the [upstream inventory](docs/UPSTREAM.md). Record and use voices only with the speaker’s permission.
+Use voices and text with permission. No project licence has been granted. [Third-party terms](docs/UPSTREAM.md) apply separately.

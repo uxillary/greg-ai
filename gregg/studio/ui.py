@@ -8,73 +8,71 @@ import numpy as np
 import pyqtgraph as pg
 import sounddevice as sd
 import soundfile as sf
-from PySide6.QtCore import Qt, QTimer
-from PySide6.QtGui import QFont, QKeySequence, QShortcut
+from PySide6.QtCore import Qt, QTimer, QSize
+from PySide6.QtGui import QColor, QFont, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
-    QApplication, QComboBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QMainWindow,
-    QProgressBar, QPushButton, QScrollArea, QStackedWidget, QTableWidget,
+    QApplication, QComboBox, QFrame, QHBoxLayout, QLineEdit, QMainWindow,
+    QProgressBar, QScrollArea, QStackedWidget, QTableWidget,
     QTableWidgetItem, QTextEdit, QVBoxLayout, QWidget, QHeaderView, QDoubleSpinBox, QFormLayout,
     QCheckBox, QSpinBox, QSplitter,
 )
 
 from .audio import RATES, check_device, input_devices
 from .controller import Controller
-from .quality import Targets, details_text
+from .quality import Targets, assess, calibrated_targets, details_text
 from .calibration_ui import CalibrationDialog
 from .guidance import PROCESSING_NOTE, quality_story, reference_comparison
-from .widgets import Illustration, LevelCoach, icon, sound_settings
+from .progress_ui import TrainingPage
+from .script_ui import ScriptPage
+from .scripts import project_takes
+from .widgets import Illustration, LevelCoach, button, icon, label, sound_settings
 
 STYLE = """
 QWidget { background: #11151b; color: #e8edf3; font-family: 'Segoe UI'; font-size: 14px; }
 QMainWindow { background: #11151b; }
-QLabel#brand { font-size: 25px; font-weight: 700; letter-spacing: 2px; }
+QLabel#brand { font-size: 24px; font-weight: 700; letter-spacing: 3px; padding: 0 10px; }
 QLabel#muted { color: #98a7b9; }
 QLabel#eyebrow { color: #80d9c0; font-size: 12px; font-weight: 600; letter-spacing: 2px; }
 QLabel#title { font-size: 28px; font-weight: 600; }
 QLabel#coachTitle { font-size: 20px; font-weight: 600; color: #e8edf3; }
 QLabel#countdown { font-size: 30px; font-weight: 600; color: #e8c889; }
 QLabel#prompt { font-size: 29px; font-weight: 500; line-height: 1.5; background: transparent; }
-QLabel#time { font-size: 32px; font-family: 'Consolas'; color: #e8edf3; }
+QLabel#time { font-size: 26px; font-family: 'Consolas'; color: #c2cdda; }
 QLabel#status { color: #80d9c0; padding: 4px 0; }
 QLabel#status[error="true"] { color: #ffab91; }
 QFrame#sidebar { background: #0c1015; border-right: 1px solid #26303b; }
-QFrame#sidebar QLabel, QFrame#sidebar QPushButton { background: transparent; }
-QPushButton { background: #202934; border: 1px solid #354252; border-radius: 7px; padding: 10px 18px; }
+QFrame#sidebar QLabel { background: transparent; }
+QFrame#sidebar QPushButton { background: transparent; border: 1px solid transparent; text-align: left; padding: 12px 10px; color: #bdc8d7; }
+QFrame#sidebar QPushButton:hover { background: #18232b; }
+QFrame#sidebar QPushButton:checked { background: #193532; color: #97efcf; font-weight: 600; }
+QFrame#sidebar QPushButton:focus { border-color: #507e7a; }
+QFrame#sidebar QPushButton:disabled { color: #657180; }
+QFrame#stage { background: #18212b; border: 1px solid #2a3948; border-radius: 14px; }
+QFrame#stage QLabel { background: transparent; }
+QFrame#stage QTextEdit { background: #121a22; font-size: 20px; }
+QPushButton { background: #202934; border: 1px solid #354252; border-radius: 8px; padding: 9px 14px; }
 QPushButton:hover { background: #2b3948; border-color: #78938e; }
-QPushButton:focus, QComboBox:focus, QTextEdit:focus { border: 2px solid #80d9c0; }
+QPushButton:focus, QComboBox:focus, QTextEdit:focus, QLineEdit:focus { border-color: #80d9c0; }
 QPushButton:disabled { color: #657180; border-color: #27313b; background: #171e26; }
 QPushButton:checked { color: #80d9c0; border-color: #80d9c0; }
-QPushButton#record { background: #e97769; color: #10151a; border: none; border-radius: 29px; font-size: 18px; font-weight: 700; padding: 17px 35px; }
+QPushButton#record { background: #f48072; color: #10151a; border: none; border-radius: 26px; font-size: 17px; font-weight: 700; padding: 12px 30px; }
+QPushButton#record:hover { background: #ff9989; }
+QPushButton#record:focus { border: 2px solid #ffc4bb; }
+QPushButton#arrow { background: #202e3a; border: none; border-radius: 20px; padding: 0; }
+QPushButton#arrow:hover, QPushButton#arrow:focus { background: #34495a; }
 QPushButton#record:disabled { background: #483b3c; color: #a18d8b; }
 QPushButton#accept { background: #80d9c0; color: #10241f; font-weight: 600; border: none; }
 QPushButton#accept:disabled { background: #253b36; color: #728c85; }
-QTextEdit, QLineEdit, QComboBox, QDoubleSpinBox { background: #181f28; border: 1px solid #354252; border-radius: 6px; padding: 9px; selection-background-color: #326b60; }
+QTextEdit, QLineEdit, QComboBox, QDoubleSpinBox, QSpinBox { background: #181f28; border: 1px solid #354252; border-radius: 6px; padding: 8px; selection-background-color: #326b60; }
 QComboBox QAbstractItemView { background: #181f28; selection-background-color: #326b60; }
 QProgressBar { background: #26313c; border: none; border-radius: 3px; height: 6px; }
 QProgressBar::chunk { background: #80d9c0; border-radius: 3px; }
-QTableWidget { background: #151c24; gridline-color: #2a3542; border: 1px solid #2a3542; selection-background-color: #28483f; }
-QTableWidget::item { padding: 8px; border: none; }
+QTableWidget { background: #151c24; border: 1px solid #2a3542; border-radius: 8px; selection-background-color: #28483f; }
+QTableWidget::item { padding: 6px; border: none; border-bottom: 1px solid #24303d; }
 QTableWidget::item:selected { background: #28483f; color: #e8edf3; }
 QHeaderView::section { background: #202934; padding: 9px; border: none; color: #a7b7c9; }
 QScrollArea { border: none; }
 """
-
-
-def label(text, name=None):
-    widget = QLabel(text)
-    if name:
-        widget.setObjectName(name)
-    widget.setWordWrap(True)
-    return widget
-
-
-def button(text, callback, name=None):
-    widget = QPushButton(text)
-    if name:
-        widget.setObjectName(name)
-    widget.clicked.connect(callback)
-    widget.setCursor(Qt.CursorShape.PointingHandCursor)
-    return widget
 
 
 class StudioWindow(QMainWindow):
@@ -82,7 +80,7 @@ class StudioWindow(QMainWindow):
         super().__init__()
         self.store = store
         self.workflow = Controller(store, prompts)
-        self.setWindowTitle("Gregg · Recording Studio")
+        self.setWindowTitle("Greg · Recording Studio")
         self.setMinimumSize(780, 560)
         area = self.screen().availableGeometry()
         self.resize(max(780, min(1240, area.width() - 40)), max(560, min(940, area.height() - 60)))
@@ -92,6 +90,7 @@ class StudioWindow(QMainWindow):
         self.calibration_dialog = None
         self.trim_identity = None
         self.guidance_targets = store.targets()
+        self.saved_profiles = {}
         self.live_category = "unknown"
         self.library_items = []
         self.playback_path = None
@@ -110,26 +109,32 @@ class StudioWindow(QMainWindow):
         sidebar.setObjectName("sidebar")
         sidebar.setFixedWidth(170)
         side = QVBoxLayout(sidebar)
-        side.setContentsMargins(20, 30, 20, 24)
-        side.setSpacing(12)
-        side.addWidget(label("GREGG", "brand"))
-        side.addWidget(label("RECORDING STUDIO", "muted"))
-        side.addSpacing(35)
+        side.setContentsMargins(14, 24, 14, 24)
+        side.setSpacing(7)
+        side.addWidget(label("GREG", "brand"))
+        side.addSpacing(24)
         self.pages = QStackedWidget()
         self.nav = []
-        for index, name in enumerate(("Record", "Voice library", "Settings")):
-            nav = button(name, lambda checked=False, i=index: self.switch_page(i))
-            nav.setIcon(icon(("record", "library", "settings")[index]))
+        for index, name in enumerate(("Record", "Voice library", "Settings", "YouTube", "Training")):
+            nav = button(name, lambda checked=False, i=index: self.switch_page(i, standard=i == 0))
+            nav.setIcon(icon(("record", "library", "settings", "youtube", "check")[index]))
+            nav.setIconSize(QSize(20, 20))
+            nav.setToolTip(f"{name}  ·  Ctrl+{index + 1}")
             nav.setCheckable(True)
-            side.addWidget(nav)
             self.nav.append(nav)
+        for index in (0, 3, 4, 1, 2):
+            side.addWidget(self.nav[index])
         side.addStretch()
-        side.addWidget(label("RS02A  /  LOCAL\n\nYour voice.\nYour original masters.", "muted"))
         layout.addWidget(sidebar)
         layout.addWidget(self.pages, 1)
         self.build_record()
         self.build_dataset()
         self.build_settings()
+        self.scripts = ScriptPage(self)
+        self.page().addWidget(self.scripts)
+        self.training = TrainingPage(self, side)
+        self.page().addWidget(self.training)
+        self.training.refresh()
         self.switch_page(0)
         self.bind("Space", self.toggle_record, guard_text=True)
         self.bind("Ctrl+Return", self.accept)
@@ -138,9 +143,11 @@ class StudioWindow(QMainWindow):
         self.bind("Escape", self.stop)
         self.bind("Alt+Left", lambda: self.navigate(-1))
         self.bind("Alt+Right", lambda: self.navigate(1))
-        self.bind("Ctrl+1", lambda: self.switch_page(0))
+        self.bind("Ctrl+1", lambda: self.switch_page(0, standard=True))
         self.bind("Ctrl+2", lambda: self.switch_page(1))
         self.bind("Ctrl+3", lambda: self.switch_page(2))
+        self.bind("Ctrl+4", lambda: self.switch_page(3))
+        self.bind("Ctrl+5", lambda: self.switch_page(4))
         self.bind("F6", self.toggle_focus)
         self.bind("Alt+L", self.review_later)
         QApplication.instance().focusChanged.connect(self.focus_changed)
@@ -148,14 +155,14 @@ class StudioWindow(QMainWindow):
         self.timer.timeout.connect(self.tick)
         self.timer.start(40)
         if recovered:
-            self.workflow.message = f"Recovered {len(recovered)} interrupted take(s). Inspect them in Dataset; record a fresh take to accept."
+            self.workflow.message = f"Recovered {len(recovered)} interrupted take(s). Review in Voice library and record again."
         self.render()
 
     def page(self):
         content = QWidget()
         box = QVBoxLayout(content)
-        box.setContentsMargins(32, 24, 32, 20)
-        box.setSpacing(8)
+        box.setContentsMargins(26, 22, 26, 18)
+        box.setSpacing(12)
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setWidget(content)
@@ -165,81 +172,96 @@ class StudioWindow(QMainWindow):
     def build_record(self):
         box = self.page()
         top = QHBoxLayout()
-        heading = label("THE RECORDING ROOM", "eyebrow")
-        heading.setWordWrap(False)
-        top.addWidget(heading)
+        self.heading = label("Record", "title")
+        top.addWidget(self.heading)
+        self.back_script = button("Script", lambda: self.switch_page(3))
+        self.back_script.setIcon(icon("back"))
+        top.addWidget(self.back_script)
         top.addStretch()
-        self.format_label = label("48 kHz · MONO · PCM 24", "muted")
-        self.format_label.setWordWrap(False)
-        top.addWidget(self.format_label)
-        self.calibrate_record = button("Calibrate mic", self.open_calibration)
+        self.reference_play = button("Reference", self.play_reference)
+        self.reference_play.setIcon(icon("play"))
+        top.addWidget(self.reference_play)
+        self.calibrate_record = button("Calibrate", self.open_calibration)
         self.calibrate_record.setIcon(icon("microphone"))
         top.addWidget(self.calibrate_record)
-        top.addWidget(button("Focus · F6", self.toggle_focus))
+        self.focus_button = button("Focus", self.toggle_focus)
+        self.focus_button.setToolTip("Toggle focus mode  ·  F6")
+        top.addWidget(self.focus_button)
         box.addLayout(top)
+
+        stats = QHBoxLayout()
         self.progress_text = label("", "muted")
-        box.addWidget(self.progress_text)
+        self.progress_text.setTextFormat(Qt.TextFormat.PlainText)
+        self.progress_text.setWordWrap(False)
+        stats.addWidget(self.progress_text)
         self.progress = QProgressBar()
         self.progress.setTextVisible(False)
-        box.addWidget(self.progress)
-        self.readiness = label("", "muted")
-        box.addWidget(self.readiness)
-        reference = QHBoxLayout()
-        self.reference_status = label("", "muted")
-        self.reference_play = button("Play reference", self.play_reference)
-        self.reference_play.setIcon(icon("play"))
-        reference.addWidget(self.reference_status, 1)
-        reference.addWidget(self.reference_play)
-        box.addLayout(reference)
-        box.addSpacing(12)
+        self.progress.setFixedHeight(6)
+        self.progress.setAccessibleName("Session or script progress")
+        stats.addWidget(self.progress, 1)
+        self.format_label = label("", "muted")
+        self.format_label.setWordWrap(False)
+        stats.addWidget(self.format_label)
+        box.addLayout(stats)
+
+        stage = QFrame()
+        stage.setObjectName("stage")
+        reading = QVBoxLayout(stage)
+        reading.setContentsMargins(18, 14, 18, 18)
+        reading.setSpacing(10)
+        controls = QHBoxLayout()
+        self.prev_button = button("", lambda: self.navigate(-1), "arrow")
+        self.next_button = button("", lambda: self.navigate(1), "arrow")
+        for widget, name, tip in ((self.prev_button, "back", "Previous  ·  Alt+Left"),
+                                  (self.next_button, "next", "Next  ·  Alt+Right")):
+            widget.setIcon(icon(name))
+            widget.setIconSize(QSize(21, 21))
+            widget.setFixedSize(40, 40)
+            widget.setAccessibleName(tip)
+            widget.setToolTip(tip)
         self.category = label("", "eyebrow")
-        box.addWidget(self.category)
+        self.category.setTextFormat(Qt.TextFormat.PlainText)
+        self.category.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        controls.addWidget(self.prev_button)
+        controls.addWidget(self.category, 1)
+        controls.addWidget(self.next_button)
+        reading.addLayout(controls)
         self.prompt_label = label("", "prompt")
-        self.prompt_label.setMinimumHeight(90)
+        self.prompt_label.setMinimumHeight(88)
+        self.prompt_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.prompt_label.setTextFormat(Qt.TextFormat.PlainText)
         self.prompt_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        box.addWidget(self.prompt_label)
-        box.addStretch(1)
+        reading.addWidget(self.prompt_label, 1)
+        self.transcript = QTextEdit()
+        self.transcript.setAcceptRichText(False)
+        self.transcript.setAccessibleName("Exact spoken transcript")
+        self.transcript.setPlaceholderText("Enter the words you spoke")
+        self.transcript.setMinimumHeight(88)
+        self.transcript.textChanged.connect(self.transcript_changed)
+        reading.addWidget(self.transcript, 1)
+        box.addWidget(stage, 1)
         pg.setConfigOptions(antialias=True)
         self.wave = pg.PlotWidget(background="#151c24")
-        self.wave.setMinimumHeight(130)
-        self.wave.setMaximumHeight(140)
+        self.wave.setMinimumHeight(85)
+        self.wave.setMaximumHeight(124)
         self.wave.setMouseEnabled(x=False, y=False)
         self.wave.setMenuEnabled(False)
         self.wave.hideButtons()
         self.wave.setYRange(-1.05, 1.05, padding=0)
         self.wave.showGrid(x=True, y=True, alpha=.12)
-        self.wave.getAxis("left").setTicks([[(-1, "−1"), (0, "0"), (1, "+1")]])
-        self.wave.setLabel("bottom", "Seconds")
+        self.wave.hideAxis("left")
+        self.wave.getAxis("bottom").setLabel(units="s")
         self.curve = self.wave.plot(pen=pg.mkPen("#80d9c0", width=1.3))
         self.trim_region = pg.LinearRegionItem((0, 1), brush=pg.mkBrush(128, 217, 192, 28), pen=pg.mkPen("#e8c889", width=2))
         self.wave.addItem(self.trim_region)
         self.trim_region.setVisible(False)
         self.trim_region.sigRegionChanged.connect(self.region_changed)
-        box.addWidget(self.wave)
         self.coach = LevelCoach()
         box.addWidget(self.coach)
-        self.windows_button = button("Windows input settings", self.open_sound_settings)
-        self.windows_button.setToolTip("Opens Windows Sound. You choose any changes to gain or processing.")
-        box.addWidget(self.windows_button, alignment=Qt.AlignmentFlag.AlignRight)
-        self.input_status = label("", "muted")
-        box.addWidget(self.input_status)
-        controls = QHBoxLayout()
-        self.prev_button = button("← Previous", lambda: self.navigate(-1))
-        self.next_button = button("Next →", lambda: self.navigate(1))
-        self.record_button = button("●  Record", self.toggle_record, "record")
-        self.elapsed = label("00:00.0", "time")
-        controls.addWidget(self.prev_button)
-        controls.addStretch()
-        controls.addWidget(self.record_button)
-        controls.addWidget(self.elapsed)
-        controls.addStretch()
-        controls.addWidget(self.next_button)
-        box.insertLayout(box.indexOf(self.prompt_label) + 1, controls)
         self.status = label("", "status")
         self.status.setTextFormat(Qt.TextFormat.PlainText)
         self.status.setAccessibleName("Recording status")
-        box.addWidget(self.status)
+        self.status.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.quality_section = QWidget()
         quality_box = QVBoxLayout(self.quality_section)
         quality_box.setContentsMargins(0, 0, 0, 0)
@@ -262,7 +284,7 @@ class StudioWindow(QMainWindow):
         self.quality_reason.setTextFormat(Qt.TextFormat.PlainText)
         story = QHBoxLayout()
         self.quality_art = Illustration("healthy")
-        self.quality_art.setFixedSize(130, 76)
+        self.quality_art.setFixedSize(100, 60)
         story.addWidget(self.quality_art)
         story.addWidget(self.quality_reason, 1)
         quality_box.addLayout(story)
@@ -275,7 +297,7 @@ class StudioWindow(QMainWindow):
         self.trim_panel = QWidget()
         trim_box = QVBoxLayout(self.trim_panel)
         trim_box.setContentsMargins(0, 0, 0, 0)
-        trim_box.addWidget(label("Drag the gold boundaries or adjust seconds. Listen for quiet consonants, breaths and word endings. Only a separate derived WAV is saved.", "muted"))
+        trim_box.addWidget(label("Adjust the gold handles. Listen to both ends before saving a copy.", "muted"))
         trim_controls = QHBoxLayout()
         self.trim_start, self.trim_end = QDoubleSpinBox(), QDoubleSpinBox()
         for widget, name in ((self.trim_start, "Trim start seconds"), (self.trim_end, "Trim end seconds")):
@@ -290,7 +312,7 @@ class StudioWindow(QMainWindow):
         trim_controls.addWidget(self.trim_end)
         trim_controls.addWidget(button("Suggest", self.suggest_trim))
         trim_controls.addWidget(button("Reset", self.reset_trim))
-        self.save_trim_button = button("Save derived WAV", self.save_trim)
+        self.save_trim_button = button("Save copy", self.save_trim)
         trim_controls.addWidget(self.save_trim_button)
         trim_box.addLayout(trim_controls)
         self.derived_status = label("", "muted")
@@ -298,35 +320,55 @@ class StudioWindow(QMainWindow):
         trim_box.addWidget(self.derived_status)
         self.trim_panel.hide()
         quality_box.addWidget(self.trim_panel)
+        self.record_button = button("●  Record", self.toggle_record, "record")
+        self.record_button.setToolTip("Record / stop  ·  Space")
+        self.record_button.setFixedHeight(52)
+        self.elapsed = label("00:00.0", "time")
+        self.elapsed.setWordWrap(False)
+        self.play_button = button("Play", self.play)
+        self.play_button.setIcon(icon("play"))
+        self.play_button.setToolTip("Play  ·  Ctrl+P")
+        self.stop_button = button("Stop", self.stop)
+        self.stop_button.setIcon(icon("stop"))
+        self.stop_button.setToolTip("Stop  ·  Esc")
+        self.retake_button = button("Retake", self.retake)
+        self.retake_button.setToolTip("Retake  ·  Ctrl+R")
+        self.accept_button = button("Accept && next", self.accept, "accept")
+        transport = QHBoxLayout()
+        transport.addStretch()
+        for widget in (self.record_button, self.play_button, self.stop_button, self.elapsed,
+                       self.retake_button, self.accept_button):
+            transport.addWidget(widget)
+        transport.addStretch()
+        box.addLayout(transport)
+        box.addWidget(self.wave)
+        box.addWidget(self.status)
         box.addWidget(self.quality_section)
-        self.transcript_caption = label("EXACT SPOKEN TRANSCRIPT", "eyebrow")
-        box.addWidget(self.transcript_caption)
-        self.transcript = QTextEdit()
-        self.transcript.setAccessibleName("Exact spoken transcript")
-        self.transcript.setPlaceholderText("Review the take, then correct these words to match exactly what you said.")
-        self.transcript.setMinimumHeight(75)
-        self.transcript.setMaximumHeight(85)
-        self.transcript.textChanged.connect(self.transcript_changed)
-        box.addWidget(self.transcript)
-        review = QHBoxLayout()
-        self.play_button = button("▶  Play  ·  Ctrl+P", self.play)
-        self.stop_button = button("Stop  ·  Esc", self.stop)
-        self.retake_button = button("Retake  ·  Ctrl+R", self.retake)
-        self.accept_button = button("Accept & next  ·  Ctrl+Enter", self.accept, "accept")
-        for widget in (self.play_button, self.stop_button, self.retake_button):
-            review.addWidget(widget)
-        review.addStretch()
-        review.addWidget(self.accept_button)
-        box.addLayout(review)
-        box.addWidget(label("Space  record / stop     Alt+← / →  prompts     Original audio stays unprocessed", "muted"))
+        device = QHBoxLayout()
+        self.input_status = label("", "muted")
+        self.input_status.setTextFormat(Qt.TextFormat.PlainText)
+        device.addWidget(self.input_status, 1)
+        self.windows_button = button("Sound settings", self.open_sound_settings)
+        self.windows_button.setIcon(icon("settings"))
+        self.windows_button.setToolTip("Windows input settings")
+        device.addWidget(self.windows_button)
+        box.addLayout(device)
 
     def build_dataset(self):
         box = self.page()
-        box.addWidget(label("Your voice library", "title"))
+        header = QHBoxLayout()
+        back = button("", lambda: self.switch_page(0), "arrow")
+        back.setIcon(icon("back"))
+        back.setFixedSize(40, 40)
+        back.setAccessibleName("Return to recording")
+        back.setToolTip("Return to recording")
+        header.addWidget(back)
+        header.addWidget(label("Voice library", "title"), 1)
+        header.addWidget(button("Export CSV", self.export))
+        box.addLayout(header)
         self.session_summary = label("", "muted")
         self.session_summary.setTextFormat(Qt.TextFormat.PlainText)
         box.addWidget(self.session_summary)
-        box.addWidget(label("Find a sentence, listen, or leave a take to review later. Originals and derived copies stay separate.", "muted"))
         filters = QHBoxLayout()
         self.library_search = QLineEdit()
         self.library_search.setPlaceholderText("Search spoken words or category…")
@@ -345,8 +387,9 @@ class StudioWindow(QMainWindow):
         self.dataset = QTableWidget(0, 6)
         self.dataset.setHorizontalHeaderLabels(["Spoken words", "Time", "Status", "Guidance", "Audio", "ID"])
         self.dataset.setColumnHidden(5, True)
+        self.dataset.setShowGrid(False)
         self.dataset.verticalHeader().hide()
-        self.dataset.verticalHeader().setDefaultSectionSize(72)
+        self.dataset.verticalHeader().setDefaultSectionSize(62)
         self.dataset.setWordWrap(True)
         self.dataset.setSelectionMode(QTableWidget.SelectionMode.SingleSelection)
         self.dataset.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
@@ -371,31 +414,33 @@ class StudioWindow(QMainWindow):
         self.library_wave.setMouseEnabled(x=False, y=False)
         self.library_wave.setMenuEnabled(False)
         self.library_curve = self.library_wave.plot(pen=pg.mkPen("#80d9c0"))
-        self.library_play = button("Play selected", self.play_library)
+        self.library_play = button("Play", self.play_library)
         self.library_play.setIcon(icon("play"))
-        self.library_review = button("Open for review", lambda: self.open_take(self.dataset.currentRow()))
+        self.library_review = button("Review", lambda: self.open_take(self.dataset.currentRow()))
         self.library_mark = button("Review later", self.mark_later)
-        self.reference_choose = button("Use as my reference", self.choose_reference)
+        self.reference_choose = button("Set reference", self.choose_reference)
         self.reference_choose.setIcon(icon("check"))
-        self.library_detail_toggle = button("Recording details", lambda: self.library_details.setVisible(self.library_detail_toggle.isChecked()))
+        self.library_detail_toggle = button("Details", lambda: self.library_details.setVisible(self.library_detail_toggle.isChecked()))
         self.library_detail_toggle.setCheckable(True)
         self.library_details = QTextEdit()
         self.library_details.setReadOnly(True)
         self.library_details.setMaximumHeight(200)
         self.library_details.hide()
-        for widget in (self.library_caption, self.library_transcript, self.library_wave, self.library_play,
-                       self.library_review, self.library_mark, self.reference_choose, self.library_detail_toggle, self.library_details):
-            details.addWidget(widget)
+        details.addWidget(self.library_caption)
+        details.addWidget(self.library_transcript)
+        details.addWidget(self.library_wave)
+        for pair in ((self.library_play, self.library_review), (self.library_mark, self.library_detail_toggle)):
+            tools = QHBoxLayout()
+            for action in pair:
+                tools.addWidget(action)
+            details.addLayout(tools)
+        details.addWidget(self.reference_choose)
+        details.addWidget(self.library_details)
         details.addStretch()
         split.addWidget(preview)
         split.setStretchFactor(0, 2)
         split.setStretchFactor(1, 1)
         box.addWidget(split, 1)
-        actions = QHBoxLayout()
-        actions.addWidget(button("Return to recording", lambda: self.switch_page(0)))
-        actions.addStretch()
-        actions.addWidget(button("Export metadata CSV", self.export))
-        box.addLayout(actions)
         self.dataset_status = label("", "muted")
         self.dataset_status.setTextFormat(Qt.TextFormat.PlainText)
         box.addWidget(self.dataset_status)
@@ -406,32 +451,43 @@ class StudioWindow(QMainWindow):
 
     def build_settings(self):
         box = self.page()
-        box.addWidget(label("Studio settings", "title"))
-        box.addWidget(label("Microphone input", "eyebrow"))
+        box.addWidget(label("Settings", "title"))
+        box.addWidget(label("MICROPHONE", "eyebrow"))
         self.devices = QComboBox()
         self.devices.setAccessibleName("Microphone input device")
-        box.addWidget(self.devices)
-        box.addWidget(button("Refresh devices", self.refresh_devices))
-        box.addWidget(label("Master sample rate", "eyebrow"))
+        self.devices.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        self.devices.setPlaceholderText("Choose a microphone")
+        inputs = QHBoxLayout()
+        inputs.addWidget(self.devices, 1)
         self.rates = QComboBox()
         for rate in RATES:
             self.rates.addItem(f"{rate / 1000:g} kHz · mono · PCM 24 WAV", rate)
         self.rates.setCurrentIndex(max(0, self.rates.findData(self.store.setting("rate", 48000))))
         self.rates.currentIndexChanged.connect(self.save_settings)
         self.devices.currentIndexChanged.connect(self.save_settings)
-        box.addWidget(self.rates)
-        box.addWidget(button("Check selected format (microphone stays off)", self.probe))
-        self.test_button = button("Test microphone · click to enable", self.test_mic)
-        box.addWidget(self.test_button)
-        self.calibrate_settings = button("Guided microphone calibration", self.open_calibration)
-        box.addWidget(self.calibrate_settings)
+        self.rates.setAccessibleName("Recording format")
+        inputs.addWidget(self.rates)
+        inputs.addWidget(button("Refresh", self.refresh_devices))
+        box.addLayout(inputs)
+        tools = QHBoxLayout()
+        self.calibrate_settings = button("Calibrate mic", self.open_calibration)
+        self.calibrate_settings.setIcon(icon("microphone"))
+        tools.addWidget(self.calibrate_settings)
+        self.test_button = button("Test mic · 15s", self.test_mic)
+        self.test_button.setIcon(icon("record"))
+        tools.addWidget(self.test_button)
+        check = button("Check format", self.probe)
+        check.setToolTip("Check driver support with the microphone off")
+        tools.addWidget(check)
+        tools.addStretch()
+        box.addLayout(tools)
         self.settings_status = label("", "status")
         self.settings_status.setTextFormat(Qt.TextFormat.PlainText)
         box.addWidget(self.settings_status)
         self.profile_status = label("", "muted")
         box.addWidget(self.profile_status)
-        box.addWidget(label(PROCESSING_NOTE, "muted"))
-        box.addWidget(label("Make recording comfortable", "eyebrow"))
+        box.addSpacing(8)
+        box.addWidget(label("RECORDING", "eyebrow"))
         comfort = QFormLayout()
         self.countdown_choice = QComboBox()
         for title, value in (("Start immediately", 0), ("3 second countdown", 3), ("5 second countdown", 5)):
@@ -444,16 +500,25 @@ class StudioWindow(QMainWindow):
         self.session_target = QSpinBox()
         self.session_target.setRange(1, 200)
         self.session_target.setValue(self.store.setting("session_target", 10))
-        for caption, widget in (("Before recording", self.countdown_choice), ("Prompt text size", self.prompt_size), ("Session target · accepted takes", self.session_target)):
+        self.session_target.setSuffix(" takes")
+        for caption, widget in (("Countdown", self.countdown_choice), ("Text size", self.prompt_size), ("Session goal", self.session_target)):
+            widget.setMaximumWidth(260)
+            widget.setAccessibleName(caption)
             comfort.addRow(caption, widget)
         box.addLayout(comfort)
         self.countdown_choice.currentIndexChanged.connect(self.save_comfort)
         self.prompt_size.valueChanged.connect(self.save_comfort)
         self.session_target.valueChanged.connect(self.save_comfort)
         self.prompt_label.setStyleSheet(f"font-size: {self.prompt_size.value()}px;")
-        advanced = button("Adjust quality guidance", lambda: self.target_panel.setVisible(advanced.isChecked()))
+        advanced = button("Quality guides", lambda: self.target_panel.setVisible(advanced.isChecked()))
         advanced.setCheckable(True)
-        box.addWidget(advanced)
+        about = button("Audio && storage", lambda: self.audio_info.setVisible(about.isChecked()))
+        about.setCheckable(True)
+        options = QHBoxLayout()
+        options.addWidget(advanced)
+        options.addWidget(about)
+        options.addStretch()
+        box.addLayout(options)
         self.target_panel = QWidget()
         form = QFormLayout(self.target_panel)
         form.addRow(label("These are recording guides, not acceptance rules. Changing them never changes the audio.", "muted"))
@@ -474,8 +539,13 @@ class StudioWindow(QMainWindow):
         form.addRow(button("Save guidance", self.save_targets))
         self.target_panel.hide()
         box.addWidget(self.target_panel)
-        box.addWidget(label("Capture uses float32 at the selected device rate. Masters are mono, 24-bit PCM WAV. No gain, EQ, compression, normalisation or resampling is applied by Gregg.\n\nPortAudio verifies the driver accepts the rate and float32 stream; this does not certify the microphone ADC's physical bit depth. Windows shared-mode drivers may resample or apply enhancements. For the cleanest source, match the Windows device rate and turn off audio enhancements in Windows sound settings.\n\nThe microphone opens only when you press Record or Test. Tests stop after 15 seconds; takes stop after a 120-second safety limit. Interrupted takes are retained and require a fresh take before acceptance.", "muted"))
-        box.addWidget(label(f"Private local storage\n{self.store.root}", "muted"))
+        self.audio_info = QWidget()
+        info = QVBoxLayout(self.audio_info)
+        info.addWidget(label(PROCESSING_NOTE, "muted"))
+        info.addWidget(label("Capture uses float32 at the selected device rate. Masters are mono, 24-bit PCM WAV. Greg leaves masters unprocessed. The YouTube export adjusts timing and levels on a separate 48 kHz copy.\n\nPortAudio verifies the driver accepts the rate and float32 stream. This does not certify the microphone ADC's physical bit depth. Windows shared-mode drivers may resample or apply enhancements. For the cleanest source, match the Windows device rate and turn off audio enhancements in Windows sound settings.\n\nThe microphone opens only when you press Record or Test. Tests stop after 15 seconds. Takes stop after a 120-second safety limit. Interrupted takes are retained and require a fresh take before acceptance.", "muted"))
+        info.addWidget(label(f"Private local storage\n{self.store.root}", "muted"))
+        self.audio_info.hide()
+        box.addWidget(self.audio_info)
         box.addStretch()
         self.refresh_devices()
 
@@ -504,12 +574,36 @@ class StudioWindow(QMainWindow):
             self.workflow.message = str(exc)
         self.render()
 
-    def switch_page(self, index):
+    def switch_page(self, index, standard=False):
         if index != 0 and self.workflow.pending_start:
             self.workflow.stop()
+        if self.scripts.future or (index in (3, 4) and self.workflow.busy):
+            index = self.pages.currentIndex()
+        elif standard and self.workflow.project and not self.workflow.busy:
+            self.stop_playback()
+            self.safe(self.workflow.standard_mode)
+        elif index == 4:
+            self.stop_playback()
+            self.training.refresh()
+            if self.focus_mode:
+                self.toggle_focus()
+        elif index == 3:
+            self.stop_playback()
+            if self.workflow.project and self.pages.currentIndex() == 0:
+                picker = self.scripts.picker
+                for i in range(1, picker.count()):
+                    if picker.itemData(i)["id"] == self.workflow.project["id"]:
+                        picker.setCurrentIndex(i)
+                        break
+            self.scripts.refresh()
+            if self.focus_mode:
+                self.toggle_focus()
         self.pages.setCurrentIndex(index)
+        active = 3 if index == 0 and self.workflow.project else index
         for i, nav in enumerate(self.nav):
-            nav.setChecked(i == index)
+            nav.setChecked(i == active)
+        if self.focusWidget() in self.nav:
+            self.nav[active].setFocus()
         if index == 1:
             self.refresh_dataset()
 
@@ -521,7 +615,10 @@ class StudioWindow(QMainWindow):
         self.render()
 
     def toggle_focus(self):
+        if self.scripts.future:
+            return
         self.focus_mode = not self.focus_mode
+        self.focus_button.setText("Exit focus" if self.focus_mode else "Focus")
         self.sidebar.setVisible(not self.focus_mode)
         self.switch_page(0)
         self.prompt_label.setStyleSheet(f"font-size: {self.prompt_size.value() + (4 if self.focus_mode else 0)}px;")
@@ -545,7 +642,7 @@ class StudioWindow(QMainWindow):
                 self.devices.setCurrentIndex(selected)
             elif self.devices.count():
                 self.devices.setCurrentIndex(-1)
-            self.settings_status.setText("Select a device, then check its format or test the microphone.")
+            self.settings_status.clear()
         except Exception as exc:
             self.settings_status.setText(str(exc))
         finally:
@@ -560,7 +657,7 @@ class StudioWindow(QMainWindow):
             if self.devices.currentData() is None:
                 raise ValueError("Choose a microphone first.")
             check_device(self.devices.currentData(), self.rates.currentData())
-            self.settings_status.setText("Driver accepts mono float32 at the selected rate. Microphone remains off. Physical ADC bit depth is not certified.")
+            self.settings_status.setText("✓  Format supported  ·  Mic off")
         except Exception as exc:
             self.settings_status.setText(f"Unsupported or unavailable: {exc}")
 
@@ -589,7 +686,7 @@ class StudioWindow(QMainWindow):
             targets = Targets(**{name: field.value() for name, field in self.target_fields.items()})
             self.store.set_setting("quality_targets", asdict(targets))
             self.guidance_targets = targets
-            self.settings_status.setText("Guidance saved for future analyses and calibration. Audio has not changed.")
+            self.settings_status.setText("✓  Guides saved")
         self.safe(save)
         if self.ui_error:
             self.settings_status.setText(self.ui_error)
@@ -597,7 +694,7 @@ class StudioWindow(QMainWindow):
     def toggle_trim(self):
         self.trim_panel.setVisible(self.trim_button.isChecked())
         self.trim_region.setVisible(self.trim_button.isChecked())
-        self.play_button.setText("▶  Play trim · Ctrl+P" if self.trim_button.isChecked() else "▶  Play · Ctrl+P")
+        self.play_button.setText("Play trim" if self.trim_button.isChecked() else "Play")
 
     def set_trim_region(self, start, end):
         self.trim_region.blockSignals(True)
@@ -666,7 +763,7 @@ class StudioWindow(QMainWindow):
             self.stop_playback()
             if self.workflow.capture or self.workflow.pending_start:
                 self.workflow.stop()
-            else:
+            elif not self.workflow.take or self.workflow.take["status"] != "accepted":
                 self.live_category = self.store.setting("microphone_categories", {}).get(self.devices.currentText(), "unknown")
                 self.workflow.start(self.devices.currentData(), self.rates.currentData(), device_key=self.devices.currentText(), countdown=self.countdown_choice.currentData())
         self.safe(run)
@@ -677,7 +774,7 @@ class StudioWindow(QMainWindow):
         self.playing = False
         self.playback_path = None
         if hasattr(self, "library_play"):
-            self.library_play.setText("Play selected")
+            self.library_play.setText("Play")
             self.library_play.setIcon(icon("play"))
 
     def stop(self):
@@ -691,7 +788,14 @@ class StudioWindow(QMainWindow):
 
     def accept(self):
         self.stop_playback()
+        w = self.workflow
+        last = w.project and w.index == len(w.prompts) - 1
+        reviewing = w.take and w.take["status"] == "review" and not w.busy
         self.safe(lambda: self.workflow.accept(self.transcript.toPlainText()))
+        if reviewing and not self.ui_error:
+            self.training.refresh()
+        if last and not self.ui_error and w.take is None and not w.busy:
+            self.switch_page(3)
 
     def retake(self):
         self.stop_playback()
@@ -757,11 +861,11 @@ class StudioWindow(QMainWindow):
         self.library_caption.setText("DERIVED COPY" if row["kind"] == "derived" else "ORIGINAL MASTER")
         self.library_transcript.setText(row["transcript"])
         self.library_details.setPlainText(json.dumps(row, indent=2, ensure_ascii=False))
-        self.library_mark.setText("Remove review-later flag" if row["review_later"] else "Review later")
+        self.library_mark.setText("Unmark" if row["review_later"] else "Review later")
         self.reference_choose.setEnabled(row["kind"] == "master" and row["status"] == "accepted" and not self.workflow.busy)
         self.library_play.setEnabled(row["duration"] > 0 and row.get("derived_status", "ready") == "ready" and not self.workflow.busy)
         playing = self.playing and self.playback_path == row["path"]
-        self.library_play.setText("Stop selected" if playing else "Play selected")
+        self.library_play.setText("Stop" if playing else "Play")
         self.library_play.setIcon(icon("stop" if playing else "play"))
         try:
             audio, _ = sf.read(self.store.path(row["path"]), dtype="float32")
@@ -769,7 +873,9 @@ class StudioWindow(QMainWindow):
                 step = max(1, math.ceil(len(audio) / 180))
                 padded = np.pad(audio, (0, (-len(audio)) % step)).reshape(-1, step)
                 self.library_curve.setData(np.column_stack((padded.min(axis=1), padded.max(axis=1))).ravel())
-                self.library_wave.setYRange(-1, 1, padding=0)
+                peak = max(.001, float(np.max(np.abs(audio))))
+                self.library_wave.setYRange(-peak, peak, padding=.08)
+                self.library_wave.setToolTip("Waveform scaled to fit · playback level unchanged")
             else:
                 self.library_curve.setData([], [])
         except (OSError, RuntimeError, ValueError):
@@ -784,6 +890,7 @@ class StudioWindow(QMainWindow):
         if item and not self.workflow.busy:
             self.store.mark_review_later(item["recording_id"], not item["review_later"])
             self.refresh_dataset()
+            self.training.refresh()
 
     def choose_reference(self):
         item = self.selected_library_item()
@@ -817,7 +924,7 @@ class StudioWindow(QMainWindow):
             return
         try:
             self.play_path(item["path"], "Playing selected " + item["kind"])
-            self.library_play.setText("Stop selected")
+            self.library_play.setText("Stop")
             self.library_play.setIcon(icon("stop"))
             self.dataset_status.setText("Playing selected audio · Esc to stop.")
         except Exception as exc:
@@ -834,11 +941,26 @@ class StudioWindow(QMainWindow):
         except Exception as exc:
             self.dataset_status.setText(str(exc))
 
+    def displayed_quality(self, row, baseline):
+        if not row or not row.get("quality_json"):
+            return None
+        report = json.loads(row["quality_json"])
+        # Reinterpret old measurements for display without changing the historical decision.
+        profile_id = row.get("calibration_id")
+        if (profile_id and "personal" not in report and report["integrity"] == "valid"
+                and row["status"] == "accepted" and row.get("kind") != "derived"):
+            if profile_id not in self.saved_profiles:
+                self.saved_profiles[profile_id] = self.store.calibration(identifier=profile_id)
+            fresh = assess(report["metrics"], self.guidance_targets, self.saved_profiles[profile_id], baseline, row)
+            if fresh["personal"]:
+                report.update(fresh)
+        return report
+
     def refresh_dataset(self):
         summary = self.store.consistency_summary(self.workflow.session)
         data, session = summary["dataset"], summary["session"]
         experience = self.store.session_experience(self.workflow.session)
-        self.session_summary.setText(f"{session['count']} accepted this session · {data['count']} total · {experience['estimated_speech_seconds']:.0f}s estimated accepted speech" + ("\n" + " ".join(summary["changes"]) if summary["changes"] else ""))
+        self.session_summary.setText(f"{session['count']} accepted this session   ·   {data['count']} total   ·   ~{experience['estimated_speech_seconds']:.0f}s speech this session")
         self.session_summary.setToolTip(json.dumps(summary, indent=2))
         previous = self.selected_library_item()
         rows = self.store.library(self.library_search.text(), self.library_status.currentData(), self.library_kind.currentData(), self.library_later.isChecked())
@@ -846,12 +968,17 @@ class StudioWindow(QMainWindow):
         self.library_items = rows
         self.dataset.setRowCount(len(rows))
         for i, row in enumerate(rows):
-            report = json.loads(row["quality_json"]) if row["quality_json"] else None
+            report = self.displayed_quality(row, data)
             quality = ("Within guides" if report["assessment"] == "Ready to accept" else report["assessment"].replace(" recommended", " advised")) if report else "Not analysed"
             values = (row["transcript"], f"{row['duration']:.1f}s", row["status"].capitalize(),
                       "Later" if row["review_later"] else quality, "Derived" if row["kind"] == "derived" else "Original", row["id"])
             for j, value in enumerate(values):
-                self.dataset.setItem(i, j, QTableWidgetItem(value))
+                cell = QTableWidgetItem(value)
+                cell.setToolTip(value)
+                if j == 2:
+                    cell.setForeground(QColor({"accepted": "#80d9c0", "review": "#e8c889",
+                                               "error": "#ff9989", "interrupted": "#ff9989"}.get(row["status"], "#98a7b9")))
+                self.dataset.setItem(i, j, cell)
             self.dataset.item(i, 5).setData(Qt.ItemDataRole.UserRole, row["recording_id"])
         self.dataset.blockSignals(False)
         if rows:
@@ -878,30 +1005,57 @@ class StudioWindow(QMainWindow):
         w = self.workflow
         row = w.take
         reviewable = bool(row and row["status"] in ("review", "interrupted"))
-        self.transcript.setVisible(bool(row) and not w.capture)
-        self.transcript_caption.setVisible(bool(row) and not w.capture)
-        self.windows_button.setVisible(not row or bool(w.capture))
+        reviewing = bool(row) and not w.capture and row["status"] != "capturing"
+        self.transcript.setVisible(reviewing)
+        self.prompt_label.setVisible(not reviewing)
+        self.wave.setVisible(bool(w.capture or (row and row["duration"] > 0)))
+        self.windows_button.setVisible(not reviewing and not w.busy and not self.focus_mode)
+        self.record_button.setVisible(not reviewing)
+        self.play_button.setVisible(reviewing and not self.playing)
+        self.stop_button.setVisible(self.playing)
+        self.retake_button.setVisible(reviewing)
+        self.accept_button.setVisible(reviewing and reviewable)
         self.prompt_label.setText(row["original_prompt"] if row else w.prompt["text"])
-        self.category.setText(f"{w.index + 1:02d} / {len(w.prompts):02d}   ·   {(row['category'] if row else w.prompt['category']).upper()}")
+        category = (row or w.prompt)["category"].upper()
+        self.category.setText(("SPOKEN WORDS" if reviewable else row["status"].upper()) if reviewing else category)
+        self.transcript.setToolTip("Original prompt\n" + self.prompt_label.text())
         rows = self.store.rows()
         accepted = [r for r in rows if r["status"] == "accepted"]
         experience = self.store.session_experience(w.session)
         seconds = experience["estimated_speech_seconds"]
-        self.progress_text.setText(f"Session {experience['accepted']} / {experience['target']} accepted · ~{int(seconds)//60}:{int(seconds)%60:02d} speech (estimated) · prompt {w.index + 1} / {len(w.prompts)} · {len(accepted)} accepted in library")
+        self.progress_text.setText(f"Session {experience['accepted']} / {experience['target']}    ·    prompt {w.index + 1} / {len(w.prompts)}")
+        self.progress_text.setToolTip(f"~{int(seconds)//60}:{int(seconds)%60:02d} speech this session · {len(accepted)} accepted in library")
         self.progress.setRange(0, experience["target"])
         self.progress.setValue(min(experience["target"], experience["accepted"]))
+        self.heading.setVisible(not w.project)
+        self.back_script.setVisible(bool(w.project))
+        self.back_script.setEnabled(not w.busy)
+        self.nav[3].setEnabled(not w.busy)
+        self.nav[4].setEnabled(not w.busy)
+        if w.project:
+            done = sum(bool(take and not pending) for take, pending in project_takes(w.project, rows))
+            self.progress_text.setText(f"Section {w.index + 1} / {len(w.prompts)}   ·   {done} accepted")
+            self.progress_text.setToolTip(w.project["title"])
+            if not reviewing:
+                self.category.setText(w.project["title"][:60])
+            self.progress.setRange(0, len(w.prompts))
+            self.progress.setValue(done)
         rate = self.rates.currentData()
         display_rate = row["sample_rate"] if row else rate
-        self.format_label.setText(f"{display_rate / 1000:g} kHz · MONO · PCM 24")
+        self.format_label.setText(f"{display_rate / 1000:g} kHz · mono · 24-bit")
         profile = self.store.calibration(self.devices.currentText(), rate)
-        self.readiness.setText("NEXT · Choose your microphone in Settings, then calibrate your setup." if self.devices.currentData() is None else
-                               "SETUP · Saved calibration available. Speak naturally; listen before accepting." if profile else
-                               "NEXT · Calibrate this microphone for positioning and level guidance, or begin a take when ready.")
+        self.live_targets = calibrated_targets(self.guidance_targets, profile)
         reference = self.store.reference()
-        self.reference_status.setText("PERSONAL REFERENCE · " + reference["transcript"][:55] if reference else "Personal reference · choose an accepted original in Voice library")
+        self.reference_play.setVisible(bool(reference))
+        self.reference_play.setToolTip(reference["transcript"] if reference else "")
         self.reference_play.setEnabled(bool(reference) and not w.busy)
-        self.profile_status.setText(f"Saved device profile · {profile['timestamp']} · room {profile['noise_dbfs']:.1f} dBFS" if profile else "No calibration profile for this device and rate yet.")
-        self.input_status.setText(("Input on · " if w.capture else "Input off · ") + (self.devices.currentText() or "Select a microphone in Settings") + (" · calibrated" if profile else " · uncalibrated"))
+        self.profile_status.setText(f"Calibrated   ·   Room {profile['noise_dbfs']:.1f} dBFS" if profile else "No calibration saved")
+        self.profile_status.setToolTip(profile["timestamp"] if profile else "")
+        device = self.devices.currentText().split(" · ")[0] or "Choose a mic in Settings"
+        self.input_status.setText(("●  Mic on" if w.capture else "○  Mic off") + "   ·   " + device +
+                                  ("   ·   Calibrated" if profile else ""))
+        self.input_status.setStyleSheet("color: #ff9989" if w.capture else "")
+        self.input_status.setToolTip(self.devices.currentText())
         baseline = self.store.consistency_summary()["dataset"]
         selected = [self.devices.currentText(), rate, 24, 1]
         if selected[0] and baseline["conditions"] and selected not in baseline["conditions"]:
@@ -911,20 +1065,32 @@ class StudioWindow(QMainWindow):
         self.prev_button.setEnabled(not w.busy and w.index > 0)
         self.next_button.setEnabled(not w.busy and w.index < len(w.prompts) - 1)
         self.accept_button.setEnabled(bool(row and row["status"] == "review") and not w.busy)
-        report = json.loads(row["quality_json"]) if row and row.get("quality_json") else None
+        report = self.displayed_quality(row, baseline)
         advised = bool(report and report["assessment"] != "Ready to accept")
-        self.accept_button.setText("Accept anyway & next" if advised else "Accept & next · Ctrl+Enter")
+        self.accept_button.setText("Accept anyway" if advised else "Accept && next")
+        if w.project and w.index == len(w.prompts) - 1:
+            self.accept_button.setText("Accept anyway → Script" if advised else "Accept → Script")
         self.accept_button.setToolTip("Ctrl+Enter · Accept this complete take despite the advisory; record the override." if advised else "Ctrl+Enter · Accept the original master and exact transcript.")
-        self.quality_section.setVisible(bool(row) and not w.capture)
+        self.quality_section.setVisible(reviewing)
         self.quality_title.setText(report["assessment"] if report else "Analysis pending" if row and w.busy else "Analysis unavailable")
+        if report and not advised and not reviewable:
+            self.quality_title.setText("Within guides")
         story = quality_story(report)
-        self.quality_reason.setText(f"LOOKS GOOD · {story['good']}\nCHECK · {story['attention']}\nNEXT · {story['action']}" if report else "Measurements and the next action appear after the master is secured.")
+        self.quality_title.setStyleSheet("color: #e8c889" if advised else "")
+        self.quality_reason.setText(story["attention"] if advised else "")
+        self.quality_reason.setToolTip(story["action"])
+        self.quality_reason.setVisible(advised)
+        self.quality_art.setVisible(advised)
         self.quality_art.set_art(story["art"])
         comparisons = reference_comparison(row, reference) if row and reference and row["id"] != reference["id"] else []
-        self.quality_details.setPlainText(("\n".join(report["reasons"]) + "\n\n" + details_text(report) + ("\n\nPERSONAL REFERENCE\n" + "\n".join(comparisons) if comparisons else "")) if report else "No analysis yet.")
+        self.quality_details.setPlainText(("\n".join(report["reasons"]) + "\n" + story["action"] + "\n\n" + details_text(report) + ("\n\nPERSONAL REFERENCE\n" + "\n".join(comparisons) if comparisons else "")) if report else "No analysis yet.")
         if comparisons and any("differs" in value or "exceeds 6" in value for value in comparisons):
-            self.reference_status.setText("REFERENCE CHECK · Conditions differ. Open Measurements to compare; listen to both takes.")
+            self.reference_play.setText("Compare")
+            self.reference_play.setToolTip("\n".join(comparisons))
+        else:
+            self.reference_play.setText("Reference")
         self.trim_button.setEnabled(bool(row and row["duration"] > 0 and report and report["integrity"] == "valid") and not w.busy)
+        self.review_later_button.setVisible(reviewable)
         self.review_later_button.setEnabled(reviewable and not w.busy)
         self.save_trim_button.setEnabled(not w.busy and self.trim_start.value() < self.trim_end.value())
         self.trim_region.setMovable(not w.busy)
@@ -941,7 +1107,7 @@ class StudioWindow(QMainWindow):
             self.trim_region.hide()
         self.retake_button.setEnabled(bool(row) and not w.busy)
         self.play_button.setEnabled(bool(row and row["duration"] > 0) and not w.busy)
-        self.play_button.setText("▶  Play trim · Ctrl+P" if self.trim_button.isChecked() else "▶  Play · Ctrl+P")
+        self.play_button.setText("Play trim" if self.trim_button.isChecked() else "Play")
         self.stop_button.setEnabled(bool(w.capture or w.pending_start or self.playing))
         self.transcript.setReadOnly(not reviewable or w.busy)
         desired = row["transcript"] if row else w.prompt["text"]
@@ -952,6 +1118,7 @@ class StudioWindow(QMainWindow):
         for widget in (self.devices, self.rates, self.test_button, self.calibrate_record, self.calibrate_settings, self.countdown_choice):
             widget.setEnabled(not w.busy)
         self.status.setText(w.message)
+        self.status.setVisible(bool(w.message))
         self.status.setProperty("error", bool(self.ui_error or (row and row["status"] in ("error", "interrupted"))))
         self.status.style().unpolish(self.status)
         self.status.style().polish(self.status)
@@ -962,27 +1129,47 @@ class StudioWindow(QMainWindow):
                 try:
                     audio, rate = sf.read(self.store.path(row["path"]), dtype="float32")
                     self.draw_wave(audio, rate)
+                    peak = max(.001, float(np.max(np.abs(audio))))
+                    self.wave.setYRange(-peak, peak, padding=.08)
+                    self.wave.setToolTip("Waveform scaled to fit · playback level unchanged")
                 except Exception as exc:
+                    self.status.show()
                     self.status.setText(str(exc))
             else:
                 self.draw_wave(np.empty(0), rate)
+        if w.capture:
+            self.wave.setYRange(-1.05, 1.05, padding=0)
+            self.wave.setToolTip("Live input · full scale")
         if not w.capture:
             duration = row["duration"] if row else 0
             self.elapsed.setText(f"{int(duration)//60:02d}:{duration % 60:04.1f}")
-            self.coach.idle(self.guidance_targets)
+            self.coach.idle(self.live_targets)
             if w.pending_start:
-                self.coach.title.setText(f"GET COMFORTABLE · {w.countdown_remaining}")
-                self.coach.advice.setText("Recording starts after your chosen countdown. Escape cancels; microphone is still off.")
-        self.coach.setVisible(not row or bool(w.capture or w.pending_start))
+                self.coach.title.setText(f"Recording in {w.countdown_remaining}…")
+                self.coach.advice.setText("Esc to cancel")
+        elif self.coach.candidate is None:
+            self.coach.title.setText("Mic test" if w.testing else "Recording")
+            self.coach.advice.clear()
+        self.coach.setVisible(not reviewing)
+        self.coach.title.setVisible(bool(w.capture or w.pending_start))
+        self.coach.advice.setVisible(bool(w.capture))
+        self.coach.values.setVisible(bool(w.capture))
         if row and not w.busy:
             derived = self.store.derivatives(row["id"])
             self.derived_status.setText(f"{len(derived)} derived write(s) retained" + (f" · latest {derived[-1]['status']}: {derived[-1]['path']}" if derived else ""))
+            if w.project:
+                saved = next((d for d in reversed(derived) if d["status"] == "ready"), None)
+                self.derived_status.setText(
+                    f"YouTube · saved trim {saved['start_frame'] / display_rate:.2f} – {saved['end_frame'] / display_rate:.2f} s"
+                    if saved else "YouTube · automatic trim. Save a derived WAV to use your own boundaries.")
 
     def tick(self):
         text_focus = isinstance(QApplication.focusWidget(), (QTextEdit, QLineEdit, QComboBox, QDoubleSpinBox, QSpinBox))
         if self.shortcuts:
             self.shortcuts[0].setEnabled(not text_focus)
         try:
+            self.scripts.poll()
+            self.training.poll()
             if self.workflow.poll():
                 self.preview_id = object()
                 self.render()
@@ -990,14 +1177,14 @@ class StudioWindow(QMainWindow):
             if capture:
                 hold = getattr(capture, "peak_hold", capture.level)
                 self.coach.update_levels(capture.level, hold, getattr(capture, "activity_rms_dbfs", None), capture.clipped,
-                                         self.guidance_targets, self.live_category)
+                                         self.live_targets, self.live_category)
                 seconds = capture.frames / capture.rate
                 self.elapsed.setText(f"{int(seconds)//60:02d}:{seconds % 60:04.1f}")
                 self.draw_wave(capture.preview, capture.rate)
             if self.playing and time.monotonic() - self.play_started >= self.play_duration:
                 self.stop_playback()
                 self.dataset_status.setText("Playback finished.")
-                self.workflow.message = "Playback finished. Check the transcript, then accept or retake."
+                self.workflow.message = ""
                 self.render()
         except Exception as exc:
             self.workflow.message = str(exc)
@@ -1005,6 +1192,10 @@ class StudioWindow(QMainWindow):
             self.render()
 
     def closeEvent(self, event):
+        if self.scripts.future:
+            self.scripts.status.setText("Finishing your export. Close again when it’s ready.")
+            event.ignore()
+            return
         if self.calibration_dialog and self.calibration_dialog.isVisible():
             self.calibration_dialog.reject()
             event.ignore()
@@ -1029,7 +1220,7 @@ class StudioWindow(QMainWindow):
 
 def configure_application():
     app = QApplication.instance() or QApplication([])
-    app.setApplicationName("Gregg Recording Studio")
-    app.setOrganizationName("Gregg")
+    app.setApplicationName("Greg Recording Studio")
+    app.setOrganizationName("Greg")
     app.setFont(QFont("Segoe UI", 10))
     return app

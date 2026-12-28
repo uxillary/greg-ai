@@ -306,7 +306,9 @@ class GuidedExperienceTests(unittest.TestCase):
 
     def test_assets_are_valid_original_vectors_and_categories_have_art(self):
         assets = list(ASSETS.rglob("*.svg"))
-        self.assertEqual(len(assets), 20)
+        self.assertEqual(len(assets), 22)
+        self.assertIn(ASSETS / "voiceover.svg", assets)
+        self.assertIn(ASSETS / "icons" / "youtube.svg", assets)
         for path in assets:
             ET.parse(path)
             illustration = Illustration(path.relative_to(ASSETS).with_suffix("").as_posix())

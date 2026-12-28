@@ -2,6 +2,10 @@
 
 Greg is a personal local voice project. Keep changes small, reproducible and grounded in recording or listening evidence. Use **Greg** in new public-facing copy and keep `gregg` for Python imports and existing commands.
 
+## Where to start
+
+Use the [source map](docs/REPOSITORY.md) to find the area you want to change. For a first contribution, try a microphone setup clarification, a keyboard navigation fix or a test with synthetic audio. If your clone predates the [history cleanup](docs/GIT_VOICE_EXPOSURE.md), start from a fresh clone.
+
 ## Environments
 
 Run PowerShell commands from the repository root. Studio and synthesis dependencies stay separate; do not merge them into the old Coqui environment.
@@ -20,6 +24,10 @@ $env:QT_QPA_PLATFORM = "offscreen"
 ```
 
 Offscreen checks use synthetic inputs. Actual microphone behaviour, playback, visual usability and voice identity still require owner review. No model download or inference is needed for the lightweight tests.
+
+## Studio source preview
+
+Run `python scripts/package-studio.py` from a reviewed checkout. The script writes a ZIP and SHA-256 checksum to `output/releases/` using an explicit file list. Check the list and launch the extracted copy with an empty library before release. Never distribute a working installation.
 
 ## Data and changes
 

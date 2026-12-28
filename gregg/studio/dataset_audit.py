@@ -367,6 +367,12 @@ def run_audit(prompts, root):
     profiles = {r["id"]: json.loads(r["profile_json"]) for r in tables["calibrations"]}
     targets = Targets.from_dict(settings.get("quality_targets"))
     prompt_map = {p["id"]: p for p in prompts}
+    # Include private script identities in recording checks only. The public
+    # prompt inventory and its stable 500-item validation remain independent.
+    for project in settings.get("youtube_projects", {}).values():
+        for prompt in project["prompts"]:
+            if prompt["id"].startswith("yt-"):
+                prompt_map[prompt["id"]] = prompt
     files_before = audio_manifest(root)
     protected = set(p["id"] for p in prompts[:30]) | {r["prompt_id"] for r in recordings}
     issues, analyses, pcm_hashes = [], {}, {}
@@ -424,14 +430,14 @@ def run_audit(prompts, root):
         "trailing_quiet_over_0_8s": sum(m["estimated_trailing_silence"] > .8 for _, m in valid),
     }
     coverage = {}
-    for category, count in Counter(p["category"] for p in prompts).items():
+    for category, count in Counter(p["category"] for p in prompt_map.values()).items():
         selected = [r for r in accepted if r["category"] == category]
         metrics = [m for r, m in valid if r["category"] == category]
         coverage[category] = {"library_prompts": count, "accepted_clips": len(selected),
                               "accepted_unique_prompts": len({r["prompt_id"] for r in selected}),
                               "wav_seconds": sum(m["duration"] for m in metrics),
                               "estimated_speech_seconds": sum(m["estimated_speech_duration"] for m in metrics)}
-    plan = build_split(prompts, recordings, derivatives, pcm_hashes, settings.get("personal_reference"))
+    plan = build_split(list(prompt_map.values()), recordings, derivatives, pcm_hashes, settings.get("personal_reference"))
     plan["detected_leakage_violations"] = leakage_violations(plan, plan["assignment"])
     invalid_accepted = [r["id"] for r in accepted if analyses.get(r["id"], {}).get("integrity") != "valid"]
     for group in plan["groups"]:

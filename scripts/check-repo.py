@@ -28,7 +28,7 @@ class WebsiteLinks(HTMLParser):
 
 def check():
     errors = []
-    documents = [ROOT / "README.md", ROOT / "CONTRIBUTING.md", ROOT / "archive/README.md"]
+    documents = [ROOT / "README.md", ROOT / "STUDIO.md", ROOT / "CONTRIBUTING.md", ROOT / "archive/README.md"]
     documents += sorted((ROOT / "docs").glob("*.md"))
     documents += [WEBSITE / "README.md"]
     for file in documents:
@@ -40,7 +40,8 @@ def check():
             if parsed.scheme or parsed.netloc or not parsed.path:
                 continue
             path = (file.parent / unquote(parsed.path)).resolve()
-            if not path.is_relative_to(ROOT) or not path.exists():
+            if (not path.is_relative_to(ROOT) or not path.exists()
+                    or path.relative_to(ROOT).parts[:1] in {("private",), ("output",), ("dataset",)}):
                 errors.append(f"{file.relative_to(ROOT)}: missing local link {target}")
 
     page = WebsiteLinks()

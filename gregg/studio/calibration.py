@@ -4,7 +4,7 @@ from dataclasses import asdict
 import numpy as np
 
 from .audio import Capture
-from .quality import Targets, dbfs, measure, rms
+from .quality import Targets, calibrated_targets, dbfs, measure, rms
 from .guidance import position_advice
 
 STAGES = (
@@ -82,13 +82,15 @@ class Calibration:
         snr = active - noise if active is not None else None
         reasons = []
         t = self.targets
+        guides = calibrated_targets(t, {"speech_active_rms_dbfs": active, "noise_dbfs": noise,
+                                        "speech_peak_dbfs": speech["peak_dbfs"], "loud_peak_dbfs": loud["peak_dbfs"]})
         if noise > t.noise_max:
             reasons.append("The room measurement is above your noise guide. Try reducing nearby noise, then recalibrate.")
         if active is None:
             reasons.append("Little speech-like activity was found. Check the selected input and mute switch, then repeat in your normal voice.")
-        elif active < t.rms_low:
+        elif active < guides.rms_low:
             reasons.append("Speech-active level is quiet. " + position_advice(self.category)[2] + "; raise input gain slightly if available. Keep your natural voice.")
-        if speech["peak_dbfs"] < t.peak_low:
+        if speech["peak_dbfs"] < guides.peak_low:
             reasons.append("Peaks are below your guide. Listen to the test before changing gain; a lower peak alone does not make a take unusable.")
         if speech["peak_dbfs"] > t.peak_high or (active is not None and active > t.rms_high):
             reasons.append("Natural speech is above your level guide. Reduce input gain slightly, then repeat calibration.")
@@ -100,6 +102,8 @@ class Calibration:
             reasons.append("Speech and room levels are close. Check microphone selection and position; a quieter room may help.")
         if loud["peak_dbfs"] < speech["peak_dbfs"] - 3:
             reasons.append("The louder step was quieter than normal speech. Consider repeating the test for a useful headroom reference.")
+        if guides != t:
+            reasons.append("Your natural voice is well above the room level. Studio will use personal lower guides for clean takes.")
         if not reasons:
             reasons.append("Levels fit your guides. Keep this gain and microphone position for consistent takes.")
         return {"version": 2, "noise_dbfs": noise, "speech_rms_dbfs": speech["rms_dbfs"],

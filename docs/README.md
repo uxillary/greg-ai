@@ -1,18 +1,21 @@
 # Greg documentation
 
-Greg explores a Scottish voice through local recording and local AI. Start with the guide for the task you want to do; the milestone reports retain the detailed evidence.
+**[Record your first take](../STUDIO.md)** · [Make a voiceover](../STUDIO.md#turn-a-script-into-a-voiceover) · [Generate speech](SPEECH.md) · [Browse the code](REPOSITORY.md)
+
+Studio runs independently on Windows. Greg Speak adds a separate local Qwen3-TTS installation. The research reports below describe experiments with private audio. Bring your own recordings to try them.
 
 ## Use Greg
 
 | Task | Guide |
 | --- | --- |
+| Type, generate, play and save speech | [Greg Speak](SPEECH.md) |
 | Install and run local synthesis | [Setup and troubleshooting](SETUP.md) |
 | Set up the recording studio | [Studio installation and recovery](RS01.md) |
 | Calibrate, record and review | [Guided studio workflow](RS02A.md) |
 | Understand recording quality and trimming | [Quality methodology](RS02.md) |
 | Understand the 500 recording prompts | [Prompt library](PROMPT_LIBRARY.md) |
 | Compare voices and references | [Benchmark workflow](GREGG-02.md) and [evaluation procedure](EVALUATION.md) |
-| Listen to the early reference experiment | [GREGG-03 playback and methods](GREGG-03.md) |
+| Review the reference experiment methods | [GREGG-03 playback and methods](GREGG-03.md) |
 | Read the full current workflow notes | [Detailed workflows and status](WORKFLOWS.md) |
 
 ## Understand the project
@@ -25,8 +28,8 @@ Greg explores a Scottish voice through local recording and local AI. Start with 
 | Runtime and measured hardware results | [GREGG-01A runtime](GREGG-01A_RUNTIME.md) |
 | Model comparison research | [GREGG-02 upstream screening](GREGG-02_UPSTREAM.md) |
 | Dependency provenance and licensing | [Upstream inventory](UPSTREAM.md) |
-| Historical recording exposure | [Git voice exposure audit](GIT_VOICE_EXPOSURE.md) |
-| Repository cleanup and new paths | [Repository organisation](REPOSITORY.md) |
+| Recording privacy and clone migration | [Git voice exposure audit](GIT_VOICE_EXPOSURE.md) |
+| Source map | [Repository organisation](REPOSITORY.md) |
 | Website editing and deployment | [Website guide](../website/README.md) |
 
 ## Evidence and history

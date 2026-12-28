@@ -6,12 +6,29 @@ import time
 from PySide6.QtCore import QRectF, Qt, QUrl
 from PySide6.QtGui import QColor, QDesktopServices, QFont, QPainter, QPen, QIcon
 from PySide6.QtSvgWidgets import QSvgWidget
-from PySide6.QtWidgets import QHBoxLayout, QLabel, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from .guidance import level_coach
 from .quality import Targets
 
 ASSETS = Path(__file__).with_name("assets")
+
+
+def label(text, name=None):
+    widget = QLabel(text)
+    if name:
+        widget.setObjectName(name)
+    widget.setWordWrap(True)
+    return widget
+
+
+def button(text, callback, name=None):
+    widget = QPushButton(text)
+    if name:
+        widget.setObjectName(name)
+    widget.clicked.connect(callback)
+    widget.setCursor(Qt.CursorShape.PointingHandCursor)
+    return widget
 
 
 def icon(name):
@@ -76,9 +93,9 @@ class LevelMeter(QWidget):
         for value in (-60, -48, -36, -24, -12, 0):
             x = position(value)
             painter.drawText(QRectF(x - 14, top + height + 8, 28, 17), Qt.AlignmentFlag.AlignCenter, str(value))
-        painter.drawText(QRectF(8, 0, width, 18), Qt.AlignmentFlag.AlignLeft, "INPUT PEAK · dBFS")
+        painter.drawText(QRectF(8, 0, width, 18), Qt.AlignmentFlag.AlignLeft, "Peak · dBFS")
         painter.drawText(QRectF(8, 0, width, 18), Qt.AlignmentFlag.AlignRight,
-                         f"GUIDE {self.targets.peak_low:g} to {self.targets.peak_high:g} · HOLD |" if self.show_target else "ROOM MEASUREMENT · HOLD |")
+                         f"Target {self.targets.peak_low:.1f} to {self.targets.peak_high:.1f}" if self.show_target else "Room level")
 
 
 class LevelCoach(QWidget):
