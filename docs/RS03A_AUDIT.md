@@ -133,7 +133,7 @@ Signal findings from fresh read-only analysis:
 
 The existing analysis uses 20ms energy windows, adaptive quiet/activity gates and short hangover; long-pause and digital-gap checks are heuristic. No speech recogniser or acoustic accent classifier is involved. The saved calibration can help interpretation but does not establish that the hardware setup was identical for every take.
 
-Private per-clip measurements and identifiers are in [the local health sheet](../private/rs03a/final-2026-12-09/HEALTH.md), with [aggregate JSON](../private/rs03a/final-2026-12-09/health-summary.json) and the fuller private `audit.json`. Those files are ignored local artifacts, not repository deliverables for publication. Keep all existing masters. Resolve signal advice and exact words by listening before reference selection or training export.
+Private per-clip measurements and identifiers are in the local health sheet `HEALTH.md`, with aggregate `health-summary.json` and the fuller private `audit.json`. Those files are ignored local artifacts, not repository deliverables for publication. Keep all existing masters. Resolve signal advice and exact words by listening before reference selection or training export.
 
 ## 7. Training/evaluation separation
 
