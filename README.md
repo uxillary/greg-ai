@@ -46,7 +46,7 @@ Use a clean, single-speaker WAV and its exact spoken transcript. Start with 5–
 | `commands/` | Read-only legacy-dataset audit tool |
 | `tests/` | Automated checks using temporary/synthetic fixtures |
 | `eval/` | Fixed prompts and benchmark definitions |
-| `dataset/` | Historical dataset metadata; recordings stay ignored |
+| `dataset/` | Local recordings and transcript tables (ignored) |
 | `docs/` | Guides, architecture, status and milestone evidence |
 | `website/` | Small, dependency-free project story website |
 | `archive/` | Preserved Coqui experiments, notes and source material |
@@ -64,6 +64,6 @@ Studio checks use `.venv-studio`; see [contributing](CONTRIBUTING.md). To previe
 
 ## Recordings and rights
 
-Keep recordings and transcripts in `private/`, and generated audio and reports in `output/`. Both are ignored, along with audio formats, model weights and speaker representations. Historical Git commits contain previously removed audio; current ignore rules do not remove those blobs. See [privacy and history](docs/GIT_VOICE_EXPOSURE.md).
+Keep recordings and transcripts in `private/`, and generated audio and reports in `output/`. Both are ignored, along with audio formats, model weights and speaker representations. If you have an older checkout, follow the [privacy and migration guidance](docs/GIT_VOICE_EXPOSURE.md) before contributing.
 
 No project licence has been granted in this repository. Model, code, recording and source-text rights are separate; see the [upstream inventory](docs/UPSTREAM.md). Record and use voices only with the speaker’s permission.

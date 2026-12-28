@@ -61,7 +61,7 @@ class StudioBenchmarkTests(unittest.TestCase):
         record = export_reference(self.root, "one", self.library, "new", "conversation", True)
         self.assertEqual(record["storage"], "external-private-master")
         self.assertEqual(list((self.library / "new").iterdir()), [self.library / "new/reference.json"])
-        self.assertEqual(ReferenceLibrary(self.library).get("new")[1], master)
+        self.assertEqual(ReferenceLibrary(self.library).get("new")[1], master.resolve())
         self.assertEqual(before, (digest(master), digest(self.db)))
         with self.assertRaises(FileExistsError):
             export_reference(self.root, "one", self.library, "new", "conversation", True)
